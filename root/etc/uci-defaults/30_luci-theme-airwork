@@ -1,0 +1,14 @@
+#!/bin/sh
+uci -q batch <<-'EOF'
+	set luci.themes=internal
+	set luci.themes.Airwork='/luci-static/airwork'
+	commit luci
+EOF
+
+if [ -z "$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)" ]; then
+	uci -q set luci.main.mediaurlbase='/luci-static/airwork'
+	uci -q commit luci
+fi
+
+rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/* 2>/dev/null || true
+exit 0

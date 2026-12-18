@@ -1,0 +1,687 @@
+/* ==========================================================================
+ * OpenWrt 25.12.6 Native LuCI State & Widget Contract (luci-state.css)
+ * Extracted directly from stock /www/luci-static/bootstrap/cascade.css so
+ * custom v3 theming NEVER breaks LuCI interactive state, validation, tabs,
+ * dropdown coordinates, dynlist, filebrowser, zonebadges, or mobile tables.
+ * Loaded BEFORE main.css visual styling; critical visibility rules stay intact.
+ * ========================================================================== */
+
+/* 1. Critical Hidden & Conditional Depends Visibility */
+.hidden,
+[hidden],
+.cbi-value-hidden,
+.cbi-value.hidden,
+.cbi-section.hidden,
+.tab-content > .tab-pane,
+.tab-content > div,
+#modemenu li:last-child span.divider {
+  display: none !important;
+}
+.cbi-dropdown > ul.preview,
+.cbi-dropdown > ul > li .hide-close,
+.cbi-dropdown[open] > ul.dropdown > li .hide-open {
+  display: none;
+}
+.cbi-dropdown[open] > ul.preview {
+  display: flex !important;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cbi-dropdown > ul > li .hide-open,
+.cbi-dropdown[open] > ul.dropdown > li .hide-close {
+  display: initial;
+}
+
+/* 2. LuCI Native Multi-Tab State ([data-tab-title] / [data-tab-active])
+ * Covers pre-init (attribute absent), active ("true"), and inactive ("false").
+ * Zeroes padding/border/margin when inactive so .cbi-section cards leave zero ghost shells. */
+[data-tab-title]:not([data-tab-active="true"]) {
+  display: none !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+[data-tab-title][data-tab-active="true"] {
+  height: auto;
+  opacity: 1;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+/* 3. LuCI Tab Item Semantics
+ * IMPORTANT: In LuCI, li.cbi-tab-disabled means "unselected & clickable", NEVER disabled! */
+.cbi-tabmenu > li.cbi-tab-disabled,
+.cbi-tabmenu > li.cbi-tab-disabled > a {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.cbi-tabmenu > li[data-errors]::after {
+  content: attr(data-errors);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--aw-danger);
+  color: var(--aw-on-danger);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. Native Alignment & Layout Utilities */
+.left { text-align: left !important; }
+.right { text-align: right !important; }
+.center { text-align: center !important; }
+.top { vertical-align: top !important; }
+.middle { vertical-align: middle !important; }
+.nowrap { white-space: nowrap; }
+.inline { display: inline; }
+.pull-right { float: right; }
+.pull-left { float: left; }
+.clearfix::after { content: ""; display: table; clear: both; }
+
+/* 5. Validation Error & Disabled / Readonly Distinction */
+.cbi-input-invalid,
+.cbi-input-invalid.cbi-dropdown:not(.btn):not(.cbi-button),
+.cbi-input-invalid.cbi-dropdown:not([open]) > ul > li,
+.cbi-value-error input,
+.cbi-value-error select,
+.cbi-value-error textarea,
+.cbi-value-error .cbi-dropdown {
+  color: var(--aw-danger) !important;
+  border-color: var(--aw-danger) !important;
+}
+.cbi-value-error .cbi-value-description,
+.cbi-section-error {
+  color: var(--aw-danger);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+.cbi-section-error {
+  padding: 10px 14px;
+  margin: 0 0 12px;
+  border-radius: var(--r-control);
+  background: var(--aw-danger-soft);
+  border: 1px solid var(--aw-danger);
+}
+input[disabled],
+button[disabled],
+select[disabled],
+textarea[disabled],
+.btn.disabled,
+.cbi-button[disabled],
+.cbi-dropdown[disabled] {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+/* Readonly fields (especially #syslog) remain fully readable, selectable, and scrollable */
+input[readonly]:not([disabled]),
+textarea[readonly]:not([disabled]) {
+  opacity: 1;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* 6. Native LuCI Dropdown (.cbi-dropdown) — MUST keep position:absolute!
+ * openDropdown() calculates top/bottom relative to control & scroll parent. */
+.cbi-dropdown {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  min-width: 180px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 0 !important;
+  cursor: pointer;
+  background: var(--aw-input-bg);
+  border: 1px solid var(--aw-input-border);
+  border-radius: var(--r-control);
+  color: var(--aw-text);
+  vertical-align: middle;
+  transition: background-color 0.16s var(--ease-std), border-color 0.16s var(--ease-std), box-shadow 0.16s var(--ease-std);
+}
+.cbi-dropdown:hover:not([disabled]):not([open]) {
+  background: var(--aw-input-bg-hover);
+  border-color: var(--aw-input-border-hover);
+}
+.cbi-dropdown:focus,
+.cbi-dropdown:focus-visible,
+.cbi-dropdown[open] {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  background: var(--aw-card);
+  border-color: var(--aw-focus);
+  box-shadow: var(--aw-focus-ring);
+}
+.cbi-dropdown:active:not([disabled]):not([open]) {
+  background: var(--aw-inset-hover);
+}
+.cbi-dropdown > ul {
+  list-style: none;
+  margin: 0 !important;
+  padding: 0;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+.cbi-dropdown > ul > li {
+  display: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1 1 auto;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 12px;
+  color: inherit;
+  min-height: 34px;
+  line-height: 1.3;
+}
+.cbi-dropdown > ul > li[display],
+.cbi-dropdown:not([open]) > ul > li[selected] {
+  display: flex;
+}
+.cbi-dropdown[empty] > ul {
+  max-width: 1px;
+}
+.cbi-dropdown > .open {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  padding: 0 13px 0 10px;
+  min-height: 0;
+  line-height: 1;
+  color: var(--aw-text-2);
+  font-size: var(--fs-2xs);
+  user-select: none;
+}
+.cbi-dropdown > .more,
+.cbi-dropdown > ul > li[placeholder] {
+  color: var(--aw-text-3);
+  font-style: normal;
+  display: none;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+.cbi-dropdown[more] > .more,
+.cbi-dropdown[empty] > ul > li[placeholder] {
+  display: inline-flex;
+  align-items: center;
+}
+.cbi-dropdown[multiple] > ul > li[selected] {
+  display: inline-flex;
+  flex: 0 1 auto;
+  margin: 2px 3px 2px 4px;
+  padding: 2px 8px;
+  min-height: 24px;
+  border-radius: var(--r-tab-item);
+  background: var(--aw-card);
+  border: 1px solid var(--aw-border-subtle);
+  color: var(--aw-text);
+  font-size: var(--fs-xs);
+}
+.cbi-dropdown[open] {
+  position: relative;
+  z-index: 600;
+}
+.cbi-dropdown[open] > ul.dropdown {
+  position: absolute;
+  left: -1px;
+  right: auto;
+  min-width: calc(100% + 2px);
+  max-width: min(520px, 92vw);
+  overflow-y: auto;
+  display: block;
+  z-index: 1100;
+  padding: 4px;
+  background: var(--aw-card);
+  border: 1px solid var(--aw-border);
+  border-radius: var(--r-control);
+  box-shadow: var(--aw-shadow-flyout);
+  color: var(--aw-text);
+}
+.cbi-dropdown[open] > ul.dropdown > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  margin: 1px 0;
+  border-radius: var(--r-tab-item);
+  min-height: 32px;
+  white-space: normal;
+  overflow: visible;
+  cursor: pointer;
+  color: var(--aw-text);
+  background: transparent;
+}
+.cbi-dropdown[open] > ul.dropdown > li:hover,
+.cbi-dropdown[open] > ul.dropdown > li.focus {
+  background: var(--aw-accent-soft);
+  color: var(--aw-accent-strong);
+}
+.cbi-dropdown[open] > ul.dropdown > li[selected] {
+  background: var(--aw-bg-soft);
+  font-weight: 600;
+}
+.cbi-dropdown[open] > ul.dropdown > li[unselectable] {
+  opacity: 0.6;
+  cursor: default;
+  pointer-events: none;
+}
+.cbi-dropdown[open] > ul.dropdown > li.create-item-input {
+  padding: 4px;
+}
+.cbi-dropdown[open] > ul.dropdown > li.create-item-input input {
+  width: 100%;
+  min-height: 30px;
+}
+/* Combo button-dropdown (e.g., "Save & Apply" split button inside .cbi-page-actions) */
+.cbi-dropdown.btn,
+.cbi-dropdown.cbi-button {
+  min-width: 0;
+  display: inline-flex !important;
+  align-items: stretch;
+  padding: 0 !important;
+}
+.cbi-dropdown.btn > ul > li,
+.cbi-dropdown.cbi-button > ul > li {
+  padding: 0 12px;
+  min-height: 0;
+  height: 100%;
+  align-items: center;
+  line-height: 1;
+}
+.cbi-dropdown.btn > .open,
+.cbi-dropdown.cbi-button > .open {
+  border-left: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding: 0 11px;
+  min-height: 0;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: inherit;
+}
+.cbi-dropdown.cbi-button-apply > ul.dropdown > li,
+.cbi-dropdown.cbi-button-action > ul.dropdown > li {
+  color: var(--aw-text);
+}
+
+/* 7. Dynamic List (.cbi-dynlist) */
+.cbi-dynlist {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 210px;
+  max-width: min(440px, 100%);
+  width: 100%;
+}
+.cbi-dynlist > .item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 34px 5px 10px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--aw-border-subtle);
+  background: var(--aw-bg-soft);
+  color: var(--aw-text);
+  font-size: var(--fs-sm);
+  cursor: grab;
+}
+.cbi-dynlist > .item > span {
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.cbi-dynlist > .item::after {
+  content: "×";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--aw-border-subtle);
+  color: var(--aw-danger);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cbi-dynlist > .item.dragging { opacity: 0.48; }
+.cbi-dynlist > .add-item {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.cbi-dynlist > .add-item > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.cbi-dynlist > .add-item > button {
+  flex: 0 0 auto;
+}
+
+/* 8. File Browser (.cbi-filebrowser) */
+.cbi-filebrowser {
+  display: none;
+  flex-direction: column;
+  min-width: 210px;
+  max-width: 100%;
+  border: 1px solid var(--aw-border-subtle);
+  border-radius: var(--r-control);
+  background: var(--aw-card);
+  margin-top: 6px;
+  overflow: hidden;
+}
+.cbi-filebrowser.open {
+  display: flex;
+  height: auto;
+  opacity: 1;
+}
+.cbi-filebrowser > * {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--aw-border-subtle);
+}
+.cbi-filebrowser > :last-child { border-bottom: 0; }
+.cbi-filebrowser > ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.cbi-filebrowser > ul > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--r-tab-item);
+  cursor: pointer;
+}
+.cbi-filebrowser > ul > li:hover { background: var(--aw-card-hover); }
+.cbi-filebrowser > ul > li > div:first-child { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.cbi-filebrowser > ul > li > div:last-child { flex: 0 0 auto; color: var(--aw-text-3); font-size: var(--fs-2xs); }
+
+/* 9. Firewall Zone Badges (.zonebadge — Surface-First Tonal Harmony) */
+.zonebadge {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+  color: var(--aw-text);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.zonebadge[style*="--zone-color-rgb"] {
+  background-color: color-mix(in srgb, rgb(var(--zone-color-rgb)) 22%, var(--aw-card)) !important;
+  border: 1px solid color-mix(in srgb, rgb(var(--zone-color-rgb)) 42%, var(--aw-border)) !important;
+  border-left: 3px solid color-mix(in srgb, rgb(var(--zone-color-rgb)) 82%, var(--aw-text)) !important;
+  color: var(--aw-text) !important;
+}
+.zonebadge > em,
+.zonebadge > strong {
+  display: inline-block;
+  margin: 0 2px;
+  font-style: normal;
+}
+.zonebadge > .ifacebadge { margin-left: 2px; }
+.zonebadge-empty {
+  border: 1px solid var(--aw-border);
+  background: var(--aw-bg-soft);
+  color: var(--aw-text-2);
+}
+:root[data-theme="dark"] .zonebadge[style*="--zone-color-rgb"] {
+  filter: none;
+  background-color: color-mix(in srgb, rgb(var(--zone-color-rgb)) 20%, var(--aw-bg-soft)) !important;
+  border: 1px solid color-mix(in srgb, rgb(var(--zone-color-rgb)) 42%, var(--aw-border)) !important;
+  border-left: 3px solid rgb(var(--zone-color-rgb)) !important;
+  color: var(--aw-text) !important;
+}
+
+/* 10. UCI Unsaved Changes Diff (.uci-change-list) */
+.uci-change-list {
+  font-family: var(--aw-font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+}
+.uci-change-list ins,
+.uci-change-legend-label ins {
+  display: block;
+  text-decoration: none;
+  padding: 2px 8px;
+  border-radius: var(--r-tab-item);
+  background: var(--aw-success-soft);
+  color: var(--aw-success);
+}
+.uci-change-list del,
+.uci-change-legend-label del {
+  display: block;
+  text-decoration: none;
+  padding: 2px 8px;
+  border-radius: var(--r-tab-item);
+  background: var(--aw-danger-soft);
+  color: var(--aw-danger);
+}
+.uci-change-list var,
+.uci-change-legend-label var {
+  display: block;
+  font-style: normal;
+  padding: 2px 8px;
+  border-radius: var(--r-tab-item);
+  background: var(--aw-bg-soft);
+  color: var(--aw-text);
+}
+
+/* 11. Body-Level Dynamic LuCI Tooltip (div.cbi-tooltip) */
+body > .cbi-tooltip {
+  position: fixed;
+  z-index: 9400;
+  max-width: min(360px, 90vw);
+  padding: 8px 12px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--aw-border);
+  background: var(--aw-card);
+  color: var(--aw-text);
+  box-shadow: var(--aw-shadow-flyout);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+/* 12. LuCI Native Labels (.label), Drag Sort & Section Placeholders */
+.label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--aw-bg-soft);
+  color: var(--aw-text-2);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.label.notice,
+.label.info { background: var(--aw-info-soft); color: var(--aw-info); }
+.label.success { background: var(--aw-success-soft); color: var(--aw-success); }
+.label.warning { background: var(--aw-warning-soft); color: var(--aw-warning); }
+.label.error,
+.label.danger { background: var(--aw-danger-soft); color: var(--aw-danger); }
+
+.tr.placeholder {
+  height: auto;
+}
+.tr.placeholder > .td {
+  text-align: center;
+  padding: 18px 16px !important;
+  color: var(--aw-text-2);
+  background: var(--aw-bg-subtle);
+}
+.tr.drag-over-above > .td { border-top: 2px solid var(--aw-focus) !important; }
+.tr.drag-over-below > .td { border-bottom: 2px solid var(--aw-focus) !important; }
+.drag-handle { cursor: grab; user-select: none; color: var(--aw-text-3); }
+
+/* 13. Native Modal Overlay Scroll Lock */
+body.modal-overlay-active {
+  overflow: hidden !important;
+}
+#modal_overlay {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+body.modal-overlay-active #modal_overlay {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 14. Section Create / Remove Controls & Action Cell Contract */
+.cbi-section-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cbi-section-create:empty {
+  display: none;
+  margin: 0;
+}
+.cbi-section-remove {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.td.cbi-section-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  vertical-align: middle;
+}
+.td.cbi-section-actions > div,
+.td.cbi-section-actions > form {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.td.cbi-section-actions > * > form {
+  display: inline-flex;
+  margin: 0;
+}
+
+/* 15. Compact Button Spinner vs Page-Level Spinner */
+.spinning {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 0;
+  color: var(--aw-text-2);
+  font-size: var(--fs-md);
+}
+.btn.spinning,
+.cbi-button.spinning,
+button.spinning {
+  padding: 0 12px !important;
+  gap: 6px;
+  font-size: inherit;
+}
+.btn.spinning::before,
+.cbi-button.spinning::before,
+button.spinning::before {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+/* 16. Responsive LuCI Mobile Card Tables (td[data-title]::before) */
+@media (max-width: 759px) {
+  .table.cbi-section-table,
+  .table.cbi-section-table > .tbody {
+    display: block;
+    border: 0;
+    background: transparent;
+  }
+  .table.cbi-section-table > .tr.table-titles,
+  .table.cbi-section-table > thead {
+    display: none;
+  }
+  .table.cbi-section-table .tr:not(.table-titles):not(.placeholder) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-radius: var(--r-data-table);
+    border: 1px solid var(--aw-border-subtle);
+    background: var(--aw-card);
+  }
+  .table.cbi-section-table .tr:not(.table-titles):not(.placeholder) > .td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0 !important;
+    border: 0 !important;
+    text-align: right;
+  }
+  .table.cbi-section-table .tr > .td[data-title]::before {
+    content: attr(data-title);
+    flex: 0 0 auto;
+    color: var(--aw-text-2);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    text-align: left;
+  }
+  .table.cbi-section-table .tr > .td.cbi-section-actions {
+    width: 100%;
+    padding-top: 10px !important;
+    margin-top: 6px;
+    border-top: 1px solid var(--aw-border-subtle) !important;
+    justify-content: flex-end;
+  }
+}
+
+/* 17. Windows High Contrast / Forced Colors Accessibility */
+@media (forced-colors: active) {
+  .cbi-dropdown,
+  .cbi-dropdown[open] > ul.dropdown,
+  .cbi-dynlist > .item,
+  .zonebadge {
+    forced-color-adjust: auto;
+    border: 1px solid ButtonText !important;
+  }
+  .cbi-dropdown:focus-visible,
+  .cbi-dropdown:focus-within {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}

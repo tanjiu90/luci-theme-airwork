@@ -1,0 +1,52 @@
+name: Build OpenWrt SDK Packages (.ipk & .apk)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build SDK packages for"
+        default: "v1.0.0"
+        required: true
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-sdk:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: openwrt-24.10-ipk
+            image: openwrt/sdk:x86-64-24.10.0
+            ext: ipk
+          - name: openwrt-25.12-apk
+            image: openwrt/sdk:x86-64-openwrt-25.12
+            ext: apk
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.image }}
+      options: --user root
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Stage package into feeds/luci/themes and build
+        run: |
+          set -eu
+          SDK_DIR=/builder
+          [ -d "$SDK_DIR" ] || SDK_DIR=/home/build/openwrt
+          cd "$SDK_DIR"
+          ./scripts/feeds update luci
+          ./scripts/feeds install -a -p luci
+          rm -rf feeds/luci/themes/luci-theme-airwork package/feeds/luci/luci-theme-airwork
+          cp -r "${{ github.workspace }}" feeds/luci/themes/luci-theme-airwork
+          ./scripts/feeds install -p luci luci-theme-airwork
+          make defconfig
+          make package/luci-theme-airwork/compile V=s
+          mkdir -p "${{ github.workspace }}/sdk-out"
+          find bin/ -name "luci-theme-airwork*.${{ matrix.ext }}" -exec cp -v {} "${{ github.workspace }}/sdk-out/" \;
+      - name: Upload built package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: sdk-out/*

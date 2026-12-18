@@ -1,0 +1,9 @@
+dist/
+backups/
+exports/
+tmp/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+node_modules/

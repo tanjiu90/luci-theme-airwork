@@ -1,0 +1,80 @@
+{#
+ Airwork LuCI Centered Minimal Login Page (luci-theme-airwork v1.0.0)
+-#}
+{%
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const hostname = striptags(boardinfo.hostname ?? 'OpenWrt');
+	const raw_model = striptags(boardinfo.model ?? '');
+	const luci_raw = version.luciname ?? 'LuCI';
+	const luci_short = trim(replace(luci_raw, /\s*\(HEAD detached[^)]*\)\s*branch\b|\s+branch$/gi, '')) || 'LuCI';
+	const is_zh = match(dispatcher.lang ?? '', /^zh/i) != null;
+	const login_sub = length(raw_model) > 0 && length(raw_model) <= 44
+		? raw_model
+		: (is_zh ? 'OpenWrt 管理控制台 · 身份验证' : 'OpenWrt Management Console · Sign In');
+-%}
+{% include('header', { blank_page: true, prefetched_boardinfo: boardinfo }) %}
+
+<main class="aw-login-stage">
+	<div class="aw-login-topbar">
+		<div class="aw-theme-seg" role="group" aria-label="{{ is_zh ? '外观主题切换' : 'Theme switcher' }}">
+			<button type="button" data-theme-opt="system" title="{{ is_zh ? '跟随系统' : 'System' }}" aria-label="{{ is_zh ? '跟随系统' : 'System' }}">
+				<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="8.5" rx="1.6"/><path d="M5.5 13.5h5M8 11v2.5"/></svg>
+			</button>
+			<button type="button" data-theme-opt="light" title="{{ is_zh ? '浅色模式（默认）' : 'Light' }}" aria-label="{{ is_zh ? '浅色模式' : 'Light' }}">
+				<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+			</button>
+			<button type="button" data-theme-opt="dark" title="{{ is_zh ? '暗夜模式' : 'Dark' }}" aria-label="{{ is_zh ? '暗夜模式' : 'Dark' }}">
+				<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.7 5.7 0 1 0 7 7z"/></svg>
+			</button>
+		</div>
+	</div>
+
+	<form method="post" class="aw-login-card">
+		<div class="aw-login-brand">
+			<div class="aw-login-logo">
+				<img src="{{ media }}/images/logo.svg?v=1.0.0" alt="">
+			</div>
+			<h1 class="aw-login-host">{{ entityencode(hostname) }}</h1>
+			<p class="aw-login-sub">{{ entityencode(login_sub) }}</p>
+		</div>
+
+		<div class="aw-login-form">
+			<div class="aw-login-field">
+				<label for="luci_username">{{ _('Username') }}</label>
+				<input name="luci_username" id="luci_username" type="text" autocomplete="username" value="{{ entityencode(duser ?? 'root', true) }}" required>
+			</div>
+
+			<div class="aw-login-field">
+				<label for="luci_password">{{ _('Password') }}</label>
+				<input name="luci_password" id="luci_password" type="password" autocomplete="current-password" placeholder="{{ is_zh ? '请输入管理员密码' : 'Enter administrator password' }}">
+			</div>
+
+			{% if (fuser): %}
+			<div class="aw-login-error" role="alert">{{ _('Invalid username and/or password! Please try again.') }}</div>
+			{% endif %}
+
+			<button type="submit" class="aw-login-submit">{{ _('Log in') }}</button>
+		</div>
+	</form>
+
+	<footer class="aw-login-foot">
+		<span title="{{ entityencode(version.distname + ' ' + version.distversion + ' · ' + luci_raw, true) }}">{{ version.distname }} {{ version.distversion }} · {{ luci_short }} · Airwork</span>
+	</footer>
+</main>
+
+<script>
+(function () {
+	var u = document.getElementById('luci_username');
+	var p = document.getElementById('luci_password');
+	if (u && u.value && p) p.focus();
+	else if (u) u.focus();
+	try {
+		sessionStorage.removeItem('airwork.nav.v1');
+		sessionStorage.removeItem('airwork.nav.scroll.v1');
+		sessionStorage.removeItem('airwork.menu.stamp');
+		sessionStorage.removeItem('airwork.telemetry');
+	} catch (e) {}
+})();
+</script>
+
+{% include('footer', { blank_page: true }) %}

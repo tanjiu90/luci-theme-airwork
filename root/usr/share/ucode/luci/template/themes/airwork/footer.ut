@@ -1,0 +1,72 @@
+		{% if (!blank_page): %}
+		{%
+			const _aw_board = ubus.call('system', 'board') ?? {};
+			const _aw_host = striptags(_aw_board.hostname ?? 'OpenWrt');
+			const _aw_raw_model = striptags(_aw_board.model ?? '');
+			const _aw_sub = length(_aw_raw_model) > 0 && length(_aw_raw_model) <= 36 ? _aw_raw_model : `${striptags(version?.distname ?? 'OpenWrt')} · Workbench`;
+			const _aw_luci_raw = version.luciname ?? 'LuCI';
+			const _aw_luci_short = trim(replace(_aw_luci_raw, /\s*\(HEAD detached[^)]*\)\s*branch\b|\s+branch$/gi, '')) || 'LuCI';
+			const _aw_zh = match(dispatcher.lang ?? '', /^zh/i) != null;
+		-%}
+					</div><!-- /.aw-workspace -->
+					</div><!-- /.aw-content-inner -->
+				</main>
+
+				<footer class="aw-footer">
+					<span class="aw-footer-meta">
+						{{ entityencode(_aw_host) }} ·
+						<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">{{ version.distname }} {{ version.distversion }}</a>
+						·
+						<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer" title="{{ entityencode(_aw_luci_raw, true) }}">{{ _aw_luci_short }}</a>
+						· Airwork
+						{% if (lua_active): %} · Lua{% endif %}
+					</span>
+					<ul class="breadcrumb" id="modemenu" style="display:none"></ul>
+				</footer>
+			</div><!-- /.aw-main -->
+		</div><!-- /.aw-shell -->
+
+		<!-- Mobile 5-Item Floating Pill Bottom Tabbar (<768px) -->
+		<nav class="aw-mobile-tabbar" id="aw-mobile-tabbar" aria-label="{{ _aw_zh ? '移动端主导航' : 'Mobile navigation' }}"></nav>
+
+		<!-- Mobile & Tablet Navigation Drawer (Native Top-Layer <dialog>) -->
+		<dialog class="aw-drawer" id="aw-drawer" aria-label="{{ _aw_zh ? '完整导航菜单' : 'Navigation drawer' }}">
+			<div class="aw-drawer-sheet">
+				<div class="aw-drawer-head">
+					<div class="aw-brand-link">
+						<span class="aw-brand-mark"><img src="{{ media }}/images/logo.svg?v=1.0.0" alt="" width="30" height="30"></span>
+						<span class="aw-brand-copy">
+							<span class="aw-brand-name">{{ entityencode(_aw_host) }}</span>
+							<span class="aw-brand-cap">{{ entityencode(_aw_sub) }}</span>
+						</span>
+					</div>
+					<button type="button" class="aw-icon-btn" id="aw-drawer-close" aria-label="{{ _aw_zh ? '关闭导航菜单' : 'Close navigation' }}" autofocus>
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+					</button>
+				</div>
+				<div class="aw-drawer-quick" id="aw-drawer-quick"></div>
+				<nav class="aw-sider-nav" id="aw-drawer-nav" aria-label="{{ _('Navigation') }}"></nav>
+				<div class="aw-drawer-foot">
+					<a class="aw-btn aw-btn--danger" style="width:100%" href="{{ dispatcher.build_url('admin/logout') }}">{{ _aw_zh ? '退出登录' : _('Log out') }}</a>
+				</div>
+			</div>
+		</dialog>
+
+		<!-- Quick Command Palette (Native Top-Layer <dialog>) -->
+		<dialog class="aw-cmdk-dialog" id="aw-cmdk" aria-label="{{ _aw_zh ? '快捷功能搜索' : 'Quick command palette' }}">
+			<div class="aw-cmdk-shell">
+				<div class="aw-cmdk-bar">
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg>
+					<label for="aw-cmdk-input" class="aw-sr-only">{{ _aw_zh ? '搜索页面、模块或主题指令' : 'Search pages, modules or theme commands' }}</label>
+					<input type="search" id="aw-cmdk-input" role="combobox" aria-expanded="false" aria-controls="aw-cmdk-list" aria-autocomplete="list" placeholder="{{ _aw_zh ? '输入页面名称、模块或主题指令…' : 'Search pages, modules, or theme actions…' }}" autocomplete="off" spellcheck="false" autofocus>
+					<button type="button" class="aw-btn aw-btn--sm" id="aw-cmdk-close">Esc</button>
+				</div>
+				<div class="aw-cmdk-list" id="aw-cmdk-list" role="listbox" aria-label="{{ _aw_zh ? '快捷功能搜索结果' : 'Search results' }}"></div>
+				<div class="aw-sr-only" id="aw-cmdk-status" role="status" aria-live="polite" aria-atomic="true"></div>
+			</div>
+		</dialog>
+
+		<script>L.require('menu-airwork')</script>
+		{% endif %}
+	</body>
+</html>

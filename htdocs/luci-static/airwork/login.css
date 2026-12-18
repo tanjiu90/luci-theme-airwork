@@ -1,0 +1,247 @@
+/* ==========================================================================
+ * Airwork Centered Login Screen (v1.0.0)
+ * Pure solid surfaces, zero gradients, >=3:1 input borders, rem type scale.
+ * ========================================================================== */
+
+* { box-sizing: border-box; }
+html {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: clip;
+  font-family: var(--aw-font);
+  background: var(--aw-bg);
+  color: var(--aw-text);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.aw-login-stage {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  position: relative;
+  background: var(--aw-bg);
+}
+
+.aw-login-topbar {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 10;
+}
+
+.aw-login-card {
+  width: min(416px, 100%);
+  background: var(--aw-card);
+  border: 1px solid var(--aw-border-subtle);
+  border-radius: var(--r-card);
+  padding: 32px 28px 28px;
+  box-shadow: var(--aw-shadow-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+@supports (corner-shape: superellipse(1.5)) {
+  .aw-login-card {
+    corner-shape: superellipse(1.5);
+  }
+}
+
+.aw-login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+.aw-login-logo {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+}
+.aw-login-logo img {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+.aw-login-host {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--aw-text);
+}
+.aw-login-sub {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--aw-text-2);
+}
+
+.aw-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.aw-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.aw-login-field label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--aw-text-2);
+}
+.aw-login-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--aw-input-border);
+  background: var(--aw-input-bg);
+  color: var(--aw-text);
+  font-family: var(--aw-font);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.16s var(--ease-std), border-color 0.16s var(--ease-std), box-shadow 0.16s var(--ease-std);
+}
+.aw-login-field input:hover:not(:focus) {
+  background: var(--aw-input-bg-hover);
+  border-color: var(--aw-input-border-hover);
+}
+.aw-login-field input:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  background: var(--aw-card);
+  border-color: var(--aw-focus);
+  box-shadow: var(--aw-focus-ring);
+}
+
+/* Dark & Light autofill harmonization */
+:root[data-theme="dark"] .aw-login-field input:-webkit-autofill,
+:root[data-theme="dark"] .aw-login-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F1F5F9 !important;
+  -webkit-box-shadow: 0 0 0 1000px #232F47 inset !important;
+  box-shadow: 0 0 0 1000px #232F47 inset !important;
+  caret-color: #ACBBFF !important;
+}
+:root[data-theme="light"] .aw-login-field input:-webkit-autofill,
+:root[data-theme="light"] .aw-login-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #141A33 !important;
+  -webkit-box-shadow: 0 0 0 1000px #F1F4F9 inset !important;
+  box-shadow: 0 0 0 1000px #F1F4F9 inset !important;
+  caret-color: #4054B2 !important;
+}
+
+.aw-login-error {
+  padding: 10px 14px;
+  border-radius: var(--r-control);
+  background: var(--aw-danger-soft);
+  border: 1px solid var(--aw-danger-border);
+  color: var(--aw-danger);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.aw-login-submit {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--aw-accent);
+  color: var(--aw-on-accent);
+  font-family: var(--aw-font);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-std), transform 0.14s var(--ease-emph);
+}
+.aw-login-submit:hover { background: var(--aw-accent-hover); }
+.aw-login-submit:active { transform: scale(0.99); }
+.aw-login-submit:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--aw-focus-ring); }
+
+.aw-login-foot {
+  margin-top: 20px;
+  font-size: var(--fs-2xs);
+  color: var(--aw-text-3);
+  text-align: center;
+}
+
+/* Compact Theme Segmented Switcher */
+.aw-theme-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  min-height: 34px;
+  border-radius: var(--r-pill);
+  background: var(--aw-card);
+  border: 1px solid var(--aw-border);
+  box-shadow: var(--aw-shadow-sm);
+}
+.aw-theme-seg button {
+  min-width: 28px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--aw-text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-std), color 0.16s var(--ease-std), transform 0.12s var(--ease-emph);
+}
+.aw-theme-seg button:hover { color: var(--aw-text); }
+.aw-theme-seg button:active { background: var(--aw-inset-hover); transform: scale(0.95); }
+.aw-theme-seg button:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--aw-focus-ring); }
+.aw-theme-seg button.is-active {
+  background: var(--aw-accent-soft);
+  color: var(--aw-accent-strong);
+}
+
+@media (max-width: 767px) {
+  .aw-theme-seg {
+    min-height: 50px;
+    gap: 6px;
+    padding: 3px 4px;
+  }
+  .aw-theme-seg button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .aw-login-field input {
+    font-size: 1rem;
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  .aw-login-submit,
+  .aw-theme-seg button.is-active {
+    border: 1px solid ButtonText;
+  }
+}

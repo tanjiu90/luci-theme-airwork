@@ -1,0 +1,316 @@
+{#
+ Airwork LuCI Theme (luci-theme-airwork v1.0.0)
+ Clean, modular OpenWrt 23.05 / 24.10 / 25.12+ ucode template.
+-#}
+{%
+	import { getuid, getspnam } from 'luci.core';
+	import { stat as fs_stat, lsdir as fs_lsdir } from 'fs';
+
+	const boardinfo = prefetched_boardinfo ?? (ubus.call('system', 'board') ?? {});
+	const hostname = striptags(boardinfo.hostname ?? 'OpenWrt');
+	const raw_model = striptags(boardinfo.model ?? '');
+	const dist_name = striptags(version?.distname ?? 'OpenWrt');
+	const brand_sub = length(raw_model) > 0 && length(raw_model) <= 36 ? raw_model : `${dist_name} · Workbench`;
+	const is_zh = match(dispatcher.lang ?? '', /^zh/i) != null;
+
+	const page_segs = length(ctx?.request_path) ? ctx.request_path : (ctx?.path || []);
+	const page = join('-', page_segs);
+	const theme_ver = '1.0.0';
+	const luci_ver = replace(version?.luciversion ?? theme_ver, /[^A-Za-z0-9._~-]/g, '') || theme_ver;
+	const _md_st = fs_stat('/usr/share/luci/menu.d');
+	const _md_cnt = length(fs_lsdir('/usr/share/luci/menu.d') ?? []);
+	const _menu_sig = `${_md_st?.mtime ?? 0}-${_md_cnt}`;
+	const _vs_sys = fs_stat('/www/luci-static/resources/view/system');
+	const _vs_net = fs_stat('/www/luci-static/resources/view/network');
+	const _vs_sta = fs_stat('/www/luci-static/resources/view/status');
+	const _vs_svc = fs_stat('/www/luci-static/resources/view/services');
+	const _view_sig = `${(_vs_sys?.mtime ?? 0)}-${(_vs_net?.mtime ?? 0)}-${(_vs_sta?.mtime ?? 0)}-${(_vs_svc?.mtime ?? 0)}`;
+	const nav_stamp = join(':', [dispatcher.lang ?? 'en', ctx?.authuser ?? '', theme_ver, _menu_sig]);
+	const active_path = join('/', slice(ctx?.path ?? [], 1, 4));
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-theme="light" data-darkmode="false">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+		<meta name="darkreader-lock">
+		<meta name="color-scheme" content="light">
+		<meta name="theme-color" content="#EDF0F5" id="aw-theme-color">
+		<title>{{ dispatched?.title ? `${striptags(_(dispatched.title))} · ` : '' }}{{ entityencode(hostname) }}</title>
+
+		<script>
+		(function () {
+			var KEY = 'airwork.theme';
+			var mq = window.matchMedia('(prefers-color-scheme: dark)');
+			var metaCS = document.querySelector('meta[name="color-scheme"]');
+			var metaTC = document.getElementById('aw-theme-color');
+			var IS_ZH = /^zh/i.test(document.documentElement.lang || '');
+
+			function readPref() {
+				try {
+					var v = localStorage.getItem(KEY);
+					return (v === 'dark' || v === 'light' || v === 'system') ? v : 'light';
+				} catch (e) {
+					return 'light';
+				}
+			}
+			function resolveTheme(pref) {
+				if (pref === 'dark') return 'dark';
+				if (pref === 'light') return 'light';
+				return mq.matches ? 'dark' : 'light';
+			}
+			function applyTheme(pref, persist) {
+				var p = (pref === 'dark' || pref === 'light' || pref === 'system') ? pref : 'light';
+				var resolved = resolveTheme(p);
+				var root = document.documentElement;
+				if (window.location.search.indexOf('awmodal=1') >= 0) {
+					root.classList.add('aw-embed-modal');
+				}
+				root.setAttribute('data-theme', resolved);
+				root.setAttribute('data-darkmode', resolved === 'dark' ? 'true' : 'false');
+				root.setAttribute('data-theme-pref', p);
+				if (metaCS) metaCS.content = (p === 'system') ? 'light dark' : resolved;
+				if (metaTC) metaTC.content = (resolved === 'dark') ? '#0E1320' : '#EDF0F5';
+				if (persist) {
+					try { localStorage.setItem(KEY, p); } catch (e) {}
+				}
+				syncButtons(p);
+			}
+			function syncButtons(pref) {
+				var p = pref || readPref();
+				var btns = document.querySelectorAll('.aw-theme-seg [data-theme-opt]');
+				for (var i = 0; i < btns.length; i++) {
+					var active = btns[i].getAttribute('data-theme-opt') === p;
+					btns[i].classList.toggle('is-active', active);
+					btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+				}
+				var mbtn = document.getElementById('aw-theme-cycle');
+				if (mbtn) {
+					var labels = IS_ZH
+						? { light: '浅色模式', dark: '暗夜模式', system: '跟随系统' }
+						: { light: 'Light', dark: 'Dark', system: 'System' };
+					var nextOrder = { light: 'dark', dark: 'system', system: 'light' };
+					var icons = {
+						system: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1.6"/><path d="M5.5 13.5h5M8 11v2.5"/></svg>',
+						light: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>',
+						dark: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.7 5.7 0 1 0 7 7z"/></svg>'
+					};
+					var label = labels[p] || labels.light;
+					var nextLabel = labels[nextOrder[p] || 'dark'];
+					mbtn.innerHTML = icons[p] || icons.light;
+					mbtn.setAttribute('data-theme-cur', p);
+					mbtn.setAttribute('aria-label', IS_ZH ? ('外观主题：' + label + '（点击切换至' + nextLabel + '）') : ('Theme: ' + label + ' (switch to ' + nextLabel + ')'));
+					mbtn.setAttribute('title', IS_ZH ? ('外观：' + label + '（点击切换）') : ('Theme: ' + label));
+				}
+			}
+
+			applyTheme(readPref(), false);
+
+			window.airworkSetTheme = function (pref) { applyTheme(pref, true); };
+			window.airworkSyncThemeUI = function () { syncButtons(readPref()); };
+
+			if (mq.addEventListener) {
+				mq.addEventListener('change', function () {
+					if (readPref() === 'system') applyTheme('system', false);
+				});
+			}
+			window.addEventListener('storage', function (ev) {
+				if (ev.key === KEY) applyTheme(readPref(), false);
+			});
+			document.addEventListener('DOMContentLoaded', function () {
+				syncButtons(readPref());
+				document.addEventListener('click', function (ev) {
+					var btn = ev.target && ev.target.closest ? ev.target.closest('.aw-theme-seg [data-theme-opt]') : null;
+					if (btn) {
+						applyTheme(btn.getAttribute('data-theme-opt'), true);
+						return;
+					}
+					var cyc = ev.target && ev.target.closest ? ev.target.closest('#aw-theme-cycle') : null;
+					if (cyc) {
+						var cur = readPref();
+						var nxt = cur === 'light' ? 'dark' : (cur === 'dark' ? 'system' : 'light');
+						applyTheme(nxt, true);
+					}
+				});
+			});
+			try {
+				if (!('L' in window)) {
+					var _awL;
+					Object.defineProperty(window, 'L', {
+						configurable: true,
+						enumerable: true,
+						get: function () { return _awL; },
+						set: function (val) {
+							Object.defineProperty(window, 'L', { value: val, writable: true, enumerable: true, configurable: true });
+							_awL = val;
+							try {
+								if (val && val.env && val.env.resource_version && String(val.env.resource_version).indexOf('-aw-') < 0) {
+									val.env.resource_version += '-aw-{{ theme_ver }}-{{ _view_sig }}';
+								}
+							} catch (e2) {}
+						}
+					});
+				}
+			} catch (e) {}
+		})();
+		</script>
+
+		<link rel="preload" as="font" type="font/woff2" crossorigin href="{{ media }}/fonts/AlibabaPuHuiTi-Regular.woff2?v={{ theme_ver }}">
+		<link rel="icon" href="{{ media }}/images/logo.svg?v={{ theme_ver }}" type="image/svg+xml" sizes="any">
+		<link rel="stylesheet" href="{{ media }}/airwork-tokens.css?v={{ theme_ver }}">
+		<link rel="stylesheet" href="{{ media }}/luci-state.css?v={{ theme_ver }}">
+		<link rel="stylesheet" href="{{ media }}/airwork-components.css?v={{ theme_ver }}">
+		{% if (blank_page): %}
+		<link rel="stylesheet" href="{{ media }}/login.css?v={{ theme_ver }}">
+		{% else %}
+		<link rel="stylesheet" href="{{ media }}/main.css?v={{ theme_ver }}">
+		{% endif %}
+		{% if (dispatched?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ dispatched.css }}">
+		{% endif %}
+		{% if (node?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ media }}/airwork-ui.js?v={{ theme_ver }}"></script>
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js?v={{ luci_ver }}"></script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} aw-body" data-page="{{ entityencode(page, true) }}" data-nav-stamp="{{ entityencode(nav_stamp, true) }}" data-active-path="{{ entityencode(active_path, true) }}">
+		{% if (!blank_page): %}
+		<a class="aw-skip-link" href="#maincontent">{{ is_zh ? '跳到主内容' : 'Skip to main content' }}</a>
+		<div class="aw-shell">
+			<!-- L1a: Adaptive Floating Icon Rail -->
+			<aside class="aw-rail" id="aw-rail" aria-label="{{ is_zh ? '快捷导航轨' : 'Quick Rail' }}">
+				<a class="aw-rail-brand" href="{{ dispatcher.build_url('admin') }}" title="{{ entityencode(hostname, true) }}">
+					<img src="{{ media }}/images/logo.svg?v={{ theme_ver }}" alt="" width="34" height="34">
+				</a>
+				<button type="button" class="aw-rail-btn aw-tablet-drawer-btn" id="aw-tablet-open" title="{{ is_zh ? '展开全部导航' : 'Open navigation' }}" aria-label="{{ is_zh ? '展开全部导航' : 'Open navigation' }}" aria-controls="aw-drawer" aria-expanded="false">
+					<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13"/></svg>
+				</button>
+				<nav class="aw-rail-nav" id="aw-rail-nav" aria-label="{{ is_zh ? '高频模块快捷入口' : 'Pinned modules' }}"></nav>
+				<div class="aw-rail-foot">
+					<a class="aw-rail-btn" href="{{ dispatcher.build_url('admin/logout') }}" title="{{ _('Log out') }}" aria-label="{{ _('Log out') }}">
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H3.5A1.5 1.5 0 0 0 2 4v8a1.5 1.5 0 0 0 1.5 1.5H6"/><path d="M10.5 11.5L14 8l-3.5-3.5"/><path d="M14 8H6"/></svg>
+					</a>
+				</div>
+			</aside>
+
+			<!-- L1b: Fixed Floating Text Sidebar -->
+			<aside class="aw-sider" id="aw-sider" aria-label="{{ _('Navigation') }}">
+				<div class="aw-sider-brand">
+					<a class="aw-brand-link" href="{{ dispatcher.build_url('admin') }}">
+						<span class="aw-brand-mark"><img src="{{ media }}/images/logo.svg?v={{ theme_ver }}" alt="" width="32" height="32"></span>
+						<span class="aw-brand-copy">
+							<span class="aw-brand-name">{{ entityencode(hostname) }}</span>
+							<span class="aw-brand-cap" title="{{ entityencode(raw_model || brand_sub, true) }}">{{ entityencode(brand_sub) }}</span>
+						</span>
+					</a>
+				</div>
+
+				<nav class="aw-sider-nav" id="aw-sidebar-nav" aria-label="{{ _('Navigation') }}"></nav>
+
+				<div class="aw-sider-foot">
+					<span class="aw-sider-ver" title="{{ entityencode(version.distname + ' ' + version.distversion, true) }}">
+						{{ version.distname }} {{ version.distversion }}
+					</span>
+					<a class="aw-sider-logout" href="{{ dispatcher.build_url('admin/logout') }}" title="{{ _('Log out') }}" aria-label="{{ _('Log out') }}">
+						<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5H3.5A1.5 1.5 0 0 0 2 4v8a1.5 1.5 0 0 0 1.5 1.5H6"/><path d="M10.5 11.5L14 8l-3.5-3.5"/><path d="M14 8H6"/></svg>
+						<span>{{ is_zh ? '退出' : _('Log out') }}</span>
+					</a>
+				</div>
+			</aside>
+
+			<!-- Hidden legacy hook for 3rd-party LuCI compatibility -->
+			<ul id="topmenu" class="nav" style="display:none" aria-hidden="true"></ul>
+
+			<!-- Main Column: Sticky Minimal Header + L2 Sub-Hub + Workspace -->
+			<div class="aw-main">
+				<header class="aw-header">
+					<div class="aw-header-inner">
+						<div class="aw-header-left">
+							<button type="button" class="aw-icon-btn aw-mobile-trigger" id="aw-mobile-open" aria-label="{{ is_zh ? '打开导航菜单' : 'Open menu' }}" aria-controls="aw-drawer" aria-expanded="false">
+								<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg>
+							</button>
+							<nav class="aw-breadcrumb" id="aw-breadcrumb" aria-label="{{ is_zh ? '当前位置' : 'Breadcrumb' }}">
+								<span class="aw-crumb-sec">{{ is_zh ? '系统概览' : 'Overview' }}</span>
+								<span class="aw-crumb-sep">›</span>
+								<span class="aw-crumb-cur">{{ dispatched?.title ? striptags(_(dispatched.title)) : hostname }}</span>
+							</nav>
+						</div>
+
+						<button type="button" class="aw-search-pill" id="aw-cmdk-trigger" aria-label="{{ is_zh ? '快捷跳转功能' : 'Quick search' }}" aria-keyshortcuts="Control+K">
+							<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.8"/><path d="M10.8 10.8L14 14"/></svg>
+							<span class="aw-search-placeholder">{{ is_zh ? '搜索页面或功能…' : 'Search pages or actions…' }}</span>
+							<kbd id="aw-cmdk-kbd">Ctrl K</kbd>
+						</button>
+
+						<div class="aw-header-right">
+							<a class="aw-live-pill" id="aw-live-pill" href="{{ dispatcher.build_url('admin/status/overview') }}" title="{{ is_zh ? '查看系统与网络状态' : 'System & Network Status' }}">
+								<span class="aw-status-dot" aria-hidden="true"></span>
+								<span id="aw-live-pill-text">{{ is_zh ? '系统在线' : 'Online' }}</span>
+							</a>
+
+							<div id="indicators" class="aw-indicators"></div>
+
+							<!-- Persistent Top-Bar 3-State Theme Switcher (System / Light / Dark) -->
+							<div class="aw-theme-seg" role="group" aria-label="{{ is_zh ? '外观主题切换' : 'Theme switcher' }}">
+								<button type="button" data-theme-opt="system" title="{{ is_zh ? '跟随系统' : 'System' }}" aria-label="{{ is_zh ? '跟随系统' : 'System' }}">
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="8.5" rx="1.6"/><path d="M5.5 13.5h5M8 11v2.5"/></svg>
+								</button>
+								<button type="button" data-theme-opt="light" title="{{ is_zh ? '浅色模式（默认）' : 'Light' }}" aria-label="{{ is_zh ? '浅色模式' : 'Light' }}">
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+								</button>
+								<button type="button" data-theme-opt="dark" title="{{ is_zh ? '暗夜模式' : 'Dark' }}" aria-label="{{ is_zh ? '暗夜模式' : 'Dark' }}">
+									<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.7 5.7 0 1 0 7 7z"/></svg>
+								</button>
+							</div>
+							<button type="button" class="aw-icon-btn aw-theme-mobile-btn" id="aw-theme-cycle" aria-label="{{ is_zh ? '切换外观主题' : 'Toggle theme' }}" title="{{ is_zh ? '切换外观主题' : 'Toggle theme' }}">
+								<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/></svg>
+							</button>
+						</div>
+					</div>
+				</header>
+
+				<main id="maincontent" class="aw-content" tabindex="-1">
+					<div class="aw-content-inner">
+						<h1 id="aw-page-heading" class="aw-sr-only">{{ dispatched?.title ? striptags(_(dispatched.title)) : hostname }}</h1>
+						<!-- L2: Module Sub-Hub Link Bar (strictly separate from L3 #tabmenu) -->
+						<nav id="aw-subhub" class="aw-subhub" aria-label="{{ is_zh ? '模块子页切换' : 'Module views' }}" style="display:none"></nav>
+
+						{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+						<div class="alert-message warning">
+							<h4>{{ _('No password set!') }}</h4>
+							<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+							{% if (dispatcher.lookup("admin/system/admin")): %}
+							<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+							{% endif %}
+						</div>
+						{% endif %}
+
+						{% if (boardinfo.rootfs_type == "initramfs"): %}
+						<div class="alert-message warning">
+							<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+							<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+							{% if (dispatcher.lookup("admin/system/flash")): %}
+							<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+							{% endif %}
+						</div>
+						{% endif %}
+
+						<noscript>
+							<div class="alert-message warning">
+								<h4>{{ _('JavaScript required!') }}</h4>
+								<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+							</div>
+						</noscript>
+
+						<div class="aw-workspace" id="aw-workspace">
+						<!-- L3: Local Page Tab Menu (only for 3rd-level LuCI sub-views like realtime/admin) -->
+						<div id="tabmenu" style="display:none"></div>
+		{% endif %}

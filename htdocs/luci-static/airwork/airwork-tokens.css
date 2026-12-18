@@ -1,0 +1,404 @@
+/* ==========================================================================
+ * Airwork Unified Design Tokens (v1.0.0)
+ * Surface-First OpenWrt LuCI theme tokens:
+ * - Default Light (Apple HIG Airy Daylight) + Harmonic Deep Slate-Blue Dark
+ * - Surface-First tonal hierarchy (filled controls + WCAG 1.4.11 >=3:1 input borders)
+ * - Dynamic rem type scale (--fs-2xs = 0.75rem/12px floor -> --fs-title = 1.625rem)
+ * - Light, Dark, and @media (prefers-contrast: more) variants
+ * - Ordered concentric radius scale (R_outer - Padding = R_inner)
+ * ========================================================================== */
+
+@font-face {
+  font-family: "Alibaba PuHuiTi UI";
+  src: url("./fonts/AlibabaPuHuiTi-Regular.woff2?v=1.0.0") format("woff2");
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Alibaba PuHuiTi UI";
+  src: url("./fonts/AlibabaPuHuiTi-SemiBold.woff2?v=1.0.0") format("woff2");
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+}
+
+/* ==========================================================================
+ * Default Light Mode (Airy Daylight — Airwork Native Surface Hierarchy)
+ * ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Typography & Dynamic rem Scale (16px root default -> supports 200% browser scaling) */
+  --aw-font: "Alibaba PuHuiTi UI", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", sans-serif;
+  --aw-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Alibaba PuHuiTi UI", "PingFang SC", "Microsoft YaHei UI", monospace;
+  --fs-2xs: 0.75rem;      /* 12px readability floor */
+  --fs-xs: 0.78125rem;    /* 12.5px */
+  --fs-sm: 0.8125rem;     /* 13px */
+  --fs-md: 0.84375rem;    /* 13.5px */
+  --fs-body: 0.90625rem;  /* 14.5px */
+  --fs-lg: 0.96875rem;    /* 15.5px */
+  --fs-h3: 1rem;          /* 16px */
+  --fs-h2: 1.0625rem;     /* 17px */
+  --fs-title: 1.625rem;   /* 26px */
+  --fs-hero: 1.75rem;     /* 28px */
+
+  /* 8px Spacing Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Shell Dimensions */
+  --aw-rail-w: 56px;
+  --aw-sider-w: 224px;
+  --aw-shell-gap: 12px;
+  --aw-header-h: 64px;
+  --aw-page-max: 1440px;
+
+  /* Ordered Concentric Radius Hierarchy (R_outer - Padding = R_inner; R_min = 6px) */
+  --aw-panel-pad: 14px;    /* Uniform 4-side Work card inset (24 - 14 = 10px; mobile: 20 - 10 = 10px) */
+  --r-group: 44px;          /* L0 Display outer group (pad 12px -> 32px; mobile: 36px / pad 10px -> 26px) */
+  --r-card: 32px;           /* L1a Display inner white card (pad 16px -> 16px; mobile: 26px / pad 12px -> 14px) */
+  --r-display-inner: 16px;  /* Display-card nested sub-card (32 - 16 = 16px; mobile: 14px) */
+  --r-shell: 28px;          /* L1b Floating sidebar shell (pad 14px foot -> 14px logout pill) */
+  --r-panel: 24px;          /* L2 Work tier: CBI/module card & diagnostics bar (pad 14px -> 10px; <= 0.38*H) */
+  --r-bar-compact: 14px;    /* S4 Compact single-row collapsed <details> bar (~42px high -> 14/42 = 0.333 <= 0.38) */
+  --r-inner: 10px;          /* L3 Work-card nested sub-card / inset container (24 - 14 = 10px) */
+  --r-data-table: 10px;     /* Data table shell inside 24px panel (clipped corner calc(10px - 1px) = 9px) */
+  --r-log: 10px;            /* Log & terminal box inside 24px panel (24 - 14 = 10px) */
+  --r-tab-tray: 10px;       /* Segmented tab tray inside 24px panel (24 - 14 = 10px; pad 4px -> 6px) */
+  --r-tab-item: 6px;        /* L4 Active tab inside 10px tray (10 - 4 = 6px = R_min) */
+  --r-chip-sq: 6px;         /* L4 Minimum rectangular radius floor (R_min) */
+  --r-icon: 10px;           /* Icon badge */
+  --r-control: 10px;        /* Standard inputs / selects / inline companion controls */
+  --r-btn-sm: 8px;          /* Compact table-row / display-inset action buttons */
+  --r-dialog: 24px;         /* Centered confirmation / action dialog (pad 14px -> 10px) */
+  --r-drawer: 24px;         /* Right slide-over entity drawer (24px 0 0 24px) */
+  --r-pill: 999px;          /* L5 Semantic pills, CTAs, nav pills, switches, badges */
+
+  /* Unified Select Disclosure Chevron Standard (14px inset from right border) */
+  --aw-select-chevron-inset: 14px;
+  --aw-select-chevron-size: 14px;
+  --aw-select-pad-right: 38px;
+  --aw-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.75 6L8 10.25L12.25 6' stroke='%23535C72' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Motion */
+  --ease-std: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --ease-emph: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ---- Light Mode Surface & Border Tokens ---- */
+  --aw-bg: #EDF0F5;
+  --aw-surface-group: #F4F7FC;
+  --aw-chrome: #F4F7FC;
+  --aw-card: #FFFFFF;
+  --aw-card-solid: #FFFFFF;
+  --aw-card-hover: #FAFBFE;
+  --aw-bg-soft: #F3F5FA;
+  --aw-bg-subtle: #F8FAFD;
+  --aw-ch-tray: #F0F3F8;
+  --aw-sim-mounted: #FFFFFF;
+  --aw-sim-standby: #FAFBFD;
+  --aw-quick-disabled: #F6F8FC;
+  --aw-input-bg: #F3F5FA;
+  --aw-input-bg-hover: #EBF0F8;
+  --aw-input-border: #7F8B9F;
+  --aw-input-border-hover: #66748B;
+  --aw-inset: #F3F5FA;
+  --aw-inset-hover: #EAF0F8;
+  --aw-modal: #FFFFFF;
+  --aw-backdrop: rgba(20, 26, 51, 0.34);
+
+  --aw-table-head: #E8EEF6;
+  --aw-table-group: #F0F3F9;
+
+  --aw-border: #D8DFEB;
+  --aw-border-strong: #C2CDDF;
+  --aw-border-subtle: #E6ECF5;
+  --aw-table-sep: #C8D2E2;
+  --aw-control-border: #64748B;
+  --aw-focus: #4054B2;
+
+  /* ---- Light Mode Typography Tokens (All >= 4.5:1 across all surfaces) ---- */
+  --aw-text: #141A33;
+  --aw-text-2: #525C72;
+  --aw-text-3: #58647A;
+  --aw-link: #2B56C5;
+
+  /* ---- Primary CTA (Midnight Ink) — Strictly Decoupled from Success ---- */
+  --aw-accent: #141A33;
+  --aw-accent-hover: #293453;
+  --aw-on-accent: #FFFFFF;
+  --aw-accent-soft: #EAF2FF;
+  --aw-accent-strong: #2B56C5;
+  --aw-accent-border: #C8DAFA;
+  --aw-accent-divider: rgba(43, 86, 197, 0.12);
+
+  /* ---- Semantic Status Tokens (WCAG 2.2 AA Verified) ---- */
+  --aw-success: #25653C;
+  --aw-success-soft: #EAF6EE;
+  --aw-success-border: #B7DEC4;
+
+  --aw-warning: #785311;
+  --aw-warning-soft: #FFF4DC;
+  --aw-warning-border: #EBD095;
+  --aw-warn: #785311;
+  --aw-warn-soft: #FFF4DC;
+  --aw-warn-border: #EBD095;
+
+  --aw-danger: #9E293F;
+  --aw-danger-hover: #811E31;
+  --aw-danger-soft: #FBECEF;
+  --aw-danger-border: #EBBBC5;
+  --aw-danger-solid: #9E293F;
+  --aw-danger-solid-hover: #811E31;
+  --aw-on-danger: #FFFFFF;
+
+  --aw-info: #2B56C5;
+  --aw-info-soft: #EDF4FF;
+  --aw-info-border: #C8DAFA;
+
+  /* iOS Unread Reminders (Blue Dot & Red App Badge — WCAG 2.2 AA Verified) */
+  --aw-unread-dot: #0066E5;
+  --aw-badge-bg: #D92D20;
+  --aw-badge-fg: #FFFFFF;
+
+  /* Legacy compatibility aliases mapped safely into v3 info/accent palette */
+  --aw-violet: #2B56C5;
+  --aw-violet-hover: #2144A3;
+  --aw-violet-soft: #EDF4FF;
+  --aw-violet-border: #C8DAFA;
+  --aw-cyan: #2B56C5;
+  --aw-cyan-soft: #EDF4FF;
+
+  /* ---- Controls, Progress & Data Charts ---- */
+  --aw-switch-on: #34C759;
+  --aw-switch-off: #D5DCE6;
+  --aw-switch-knob: #FFFFFF;
+
+  --aw-progress-track: #E2E8F3;
+  --aw-progress-fill: #535FC0;
+
+  --aw-chart-1: #535FC0;
+  --aw-chart-2: #41680D;
+  --aw-chart-3: #00658F;
+  --aw-chart-4: #8D4A16;
+
+  /* ---- Pure Diffuse Outer Shadows (Zero Inset Fake Borders) ---- */
+  --aw-shadow-sm: 0 2px 10px rgba(20, 26, 51, 0.04), 0 1px 2px rgba(20, 26, 51, 0.03);
+  --aw-shadow-nested: 0 2px 8px rgba(20, 26, 51, 0.05), 0 1px 2px rgba(20, 26, 51, 0.03);
+  --aw-shadow-standby: 0 1px 2px rgba(20, 26, 51, 0.03);
+  --aw-shadow-accent: 0 3px 10px rgba(43, 86, 197, 0.08), 0 1px 2px rgba(20, 26, 51, 0.03);
+  --aw-shadow-pill: 0 1px 2px rgba(20, 26, 51, 0.05);
+  --aw-shadow: 0 10px 28px rgba(20, 26, 51, 0.065), 0 2px 8px rgba(20, 26, 51, 0.035);
+  --aw-shadow-flyout: 0 14px 36px rgba(20, 26, 51, 0.14), 0 2px 8px rgba(20, 26, 51, 0.06);
+  --aw-shadow-modal: 0 24px 64px rgba(20, 26, 51, 0.18), 0 4px 16px rgba(20, 26, 51, 0.08);
+  --aw-focus-ring: 0 0 0 2px var(--aw-card), 0 0 0 4px var(--aw-focus);
+
+  /* ---- Universal Alias Bridge (LuCI Bootstrap / Core / Custom Views) ---- */
+  --surface: var(--aw-card);
+  --surface-sunken: var(--aw-bg-soft);
+  --background: var(--aw-bg);
+  --background-alt: var(--aw-card);
+  --hairline: var(--aw-border-subtle);
+  --border: var(--aw-border);
+  --border-color: var(--aw-border);
+  --text: var(--aw-text);
+  --text-muted: var(--aw-text-2);
+  --text-subtle: var(--aw-text-3);
+  --text-light: var(--aw-text-2);
+  --brand: var(--aw-accent);
+  --brand-subtle: var(--aw-accent-soft);
+  --primary: var(--aw-accent);
+  --on-brand: var(--aw-on-accent);
+  --success: var(--aw-success);
+  --warning: var(--aw-warning);
+  --danger: var(--aw-danger);
+  --info: var(--aw-info);
+  --hover-faint: rgba(20, 26, 51, 0.04);
+  --radius-base: 8px;
+  --app-shadow-sm: var(--aw-shadow-sm);
+  --app-shadow-md: var(--aw-shadow);
+  --font-mono: var(--aw-font-mono);
+
+  /* LuCI Bootstrap/core bridge */
+  --background-color-high: var(--aw-card);
+  --background-color-medium: var(--aw-bg-soft);
+  --background-color-low: var(--aw-bg-subtle);
+  --border-color-high: var(--aw-input-border);
+  --border-color-medium: var(--aw-border);
+  --border-color-low: var(--aw-border-subtle);
+  --text-color-high: var(--aw-text);
+  --text-color-medium: var(--aw-text-2);
+  --text-color-low: var(--aw-text-3);
+  --primary-color-high: var(--aw-accent);
+  --primary-color-medium: var(--aw-accent-hover);
+  --primary-color-low: var(--aw-accent-soft);
+  --on-primary-color: var(--aw-on-accent);
+  --success-color-high: var(--aw-success);
+  --warn-color-high: var(--aw-warning);
+  --error-color-high: var(--aw-danger);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ==========================================================================
+ * Harmonic Companion Dark Mode (Apple Deep Slate-Blue)
+ * ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --aw-bg: #0E1320;
+  --aw-surface-group: #151C2E;
+  --aw-chrome: #151C2E;
+  --aw-card: #1B2438;
+  --aw-card-solid: #1B2438;
+  --aw-card-hover: #232E45;
+  --aw-bg-soft: #202B42;
+  --aw-bg-subtle: #121826;
+  --aw-ch-tray: #131B2C;
+  --aw-sim-mounted: #212D46;
+  --aw-sim-standby: #192236;
+  --aw-quick-disabled: #172033;
+  --aw-input-bg: #232F47;
+  --aw-input-bg-hover: #2A3854;
+  --aw-input-border: #697B9B;
+  --aw-input-border-hover: #7D8FAD;
+  --aw-inset: #202B42;
+  --aw-inset-hover: #293652;
+  --aw-modal: #1B2438;
+  --aw-backdrop: rgba(6, 10, 20, 0.72);
+
+  --aw-table-head: #202B42;
+  --aw-table-group: #1E293E;
+
+  --aw-border: #35425B;
+  --aw-border-strong: #465776;
+  --aw-border-subtle: #28344B;
+  --aw-table-sep: #42516A;
+  --aw-control-border: #8799B3;
+  --aw-focus: #ACBBFF;
+
+  --aw-text: #F1F5F9;
+  --aw-text-2: #B5C1D4;
+  --aw-text-3: #A9B7CF;
+  --aw-link: #BAC6FF;
+
+  --aw-accent: #E8ECF8;
+  --aw-accent-hover: #DCE3F5;
+  --aw-on-accent: #141A33;
+  --aw-accent-soft: #24345C;
+  --aw-accent-strong: #D6DEFF;
+  --aw-accent-border: #4B5B8A;
+  --aw-accent-divider: rgba(186, 198, 255, 0.22);
+
+  --aw-success: #9CE1B5;
+  --aw-success-soft: #203A30;
+  --aw-success-border: #35604E;
+
+  --aw-warning: #FFD58C;
+  --aw-warning-soft: #3C3022;
+  --aw-warning-border: #634F33;
+  --aw-warn: #FFD58C;
+  --aw-warn-soft: #3C3022;
+  --aw-warn-border: #634F33;
+
+  --aw-danger: #FFADBB;
+  --aw-danger-hover: #FFC5CF;
+  --aw-danger-soft: #462B39;
+  --aw-danger-border: #704057;
+  --aw-danger-solid: #FFADBB;
+  --aw-danger-solid-hover: #FFC4CE;
+  --aw-on-danger: #141A33;
+
+  --aw-info: #C4CFFF;
+  --aw-info-soft: #2B3A63;
+  --aw-info-border: #4A5B8D;
+
+  --aw-unread-dot: #5EA3FF;
+  --aw-badge-bg: #DC2626;
+  --aw-badge-fg: #FFFFFF;
+
+  --aw-violet: #C4CFFF;
+  --aw-violet-hover: #D6DEFF;
+  --aw-violet-soft: #2B3A63;
+  --aw-violet-border: #4A5B8D;
+  --aw-cyan: #C4CFFF;
+  --aw-cyan-soft: #2B3A63;
+
+  --aw-switch-on: #30D158;
+  --aw-switch-off: #3E4B63;
+  --aw-switch-knob: #FFFFFF;
+
+  --aw-progress-track: #35425B;
+  --aw-progress-fill: #AAB7FF;
+
+  --aw-chart-1: #AAB7FF;
+  --aw-chart-2: #B4DC72;
+  --aw-chart-3: #7BC8F1;
+  --aw-chart-4: #F2B477;
+
+  --aw-shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.28);
+  --aw-shadow-nested: 0 2px 8px rgba(0, 0, 0, 0.30), 0 1px 2px rgba(0, 0, 0, 0.20);
+  --aw-shadow-standby: none;
+  --aw-shadow-accent: 0 4px 16px rgba(10, 18, 42, 0.44), 0 1px 3px rgba(0, 0, 0, 0.26);
+  --aw-shadow-pill: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --aw-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --aw-shadow-flyout: 0 16px 40px rgba(0, 0, 0, 0.56), 0 2px 10px rgba(0, 0, 0, 0.34);
+  --aw-shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.66), 0 4px 16px rgba(0, 0, 0, 0.42);
+  --aw-focus-ring: 0 0 0 2px var(--aw-bg), 0 0 0 4px var(--aw-focus);
+
+  --aw-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.75 6L8 10.25L12.25 6' stroke='%23B5C1D4' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  --hover-faint: rgba(241, 245, 249, 0.06);
+}
+
+/* Mobile adaptive display & work radii */
+@media (max-width: 640px) {
+  :root {
+    --r-group: 36px;
+    --r-card: 26px;
+    --r-display-inner: 14px;
+    --r-panel: 20px;
+    --aw-panel-pad: 10px;
+  }
+}
+
+/* Enhanced Contrast Variants (Apple HIG D008 / D088) */
+@media (prefers-contrast: more) {
+  :root {
+    --aw-border: #64748B;
+    --aw-border-strong: #4B576C;
+    --aw-border-subtle: #8591A6;
+    --aw-input-border: #5D6A80;
+    --aw-input-border-hover: #434E64;
+    --aw-text-2: #343E52;
+    --aw-text-3: #434E64;
+    --aw-switch-on: #1E8E3E;
+    --aw-switch-off: #758299;
+  }
+  :root[data-theme="dark"] {
+    --aw-border: #8799B3;
+    --aw-border-strong: #A3B3CB;
+    --aw-border-subtle: #697B9B;
+    --aw-input-border: #96A8C4;
+    --aw-input-border-hover: #B2C2DC;
+    --aw-text-2: #D4DFEE;
+    --aw-text-3: #CBD6E8;
+    --aw-switch-on: #5CE07D;
+    --aw-switch-off: #697B9B;
+  }
+}
+
+/* Zero-JS color-scheme fallback */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
