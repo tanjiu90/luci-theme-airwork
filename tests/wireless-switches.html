@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Airwork Wi-Fi switches</title>
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-tokens.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/wireless.css">
+<body data-page="admin-network-wireless">
+<div id="view"><table class="table"><tbody></tbody></table></div>
+<div id="modal_overlay"></div>
+<output>Testing…</output>
+<script>
+const body = document.querySelector('tbody');
+const q = s => document.querySelector(s);
+const db = {
+  wireless: {
+    a: { band: '2g' }, b: { band: '5g' },
+    home: { device: 'a', mode: 'ap', ssid: 'Home', network: 'lan' },
+    home5: { device: 'b', mode: 'ap', ssid: 'Home 5', network: 'lan' },
+    office: { device: 'a', mode: 'sta', ssid: 'Office', network: 'wwan', disabled: '0' }
+  },
+  travelmate: {
+    global: { trm_enabled: '1', trm_iface: 'wwan' },
+    office: { device: 'a', ssid: 'Office', enabled: '1' }
+  }
+};
+for (const [pkg, entries] of Object.entries(db))
+  for (const [id, entry] of Object.entries(entries)) {
+    entry['.name'] = id;
+    entry['.type'] = pkg === 'wireless' ? (entry.mode ? 'wifi-iface' : 'wifi-device') : id === 'global' ? 'global' : 'uplink';
+  }
+let scans = 0, saves = 0, applies = 0, pending = false, selected = 'a';
+const uci = {
+  load: async () => {},
+  callLoad: async pkg => db[pkg],
+  changes: async () => pending ? { network: [[]] } : {},
+  get: (pkg, id, key) => key ? db[pkg][id]?.[key] : db[pkg][id],
+  set: (pkg, id, key, val) => { db[pkg][id][key] = val; },
+  add(pkg, type, id = 'new') {
+    if (db[pkg][id]) throw Error('Duplicate');
+    db[pkg][id] = { '.type': type, '.name': id };
+    return id;
+  },
+  sections: (pkg, type) => Object.values(db[pkg]).filter(s => !type || s['.type'] === type),
+  save: async () => saves++
+};
+const ui = {
+  showModal: (_, nodes) => q('#modal_overlay').replaceChildren(...nodes),
+  hideModal: () => q('#modal_overlay').replaceChildren(),
+  addNotification() {},
+  changes: { init: async () => {}, apply: checked => { if (checked) applies++; } }
+};
+const radios = ['a', 'b'].map(id => ({
+  getName: () => id, get: key => db.wireless[id][key], isUp: () => true,
+  ubus: (_, kind, key) => ({ frequency: id === 'a' ? 2412 : 5220, channel: 1, htmode: 'HE20' })[key],
+  getScanList: async () => {
+    scans++;
+    return [{ ssid: id === 'a' ? 'Office' : '<Guest>', mode: 'Master', signal: -50,
+      encryption: { enabled: true, wpa: [2], authentication: ['psk'] } }];
+  },
+  getWifiNetworks: async () => uci.sections('wireless','wifi-iface').filter(s => s.device === id).map(n => ({
+    getName: () => n['.name'], getMode: () => n.mode, getSSID: () => n.ssid, get: k => n[k],
+    isUp: () => n.mode === 'sta' ? selected === id : n.disabled !== '1',
+    getActiveBSSID: () => '02:00:00:00:00:01',
+    ubus: (_, kind, key) => key === 'bssid' ? '02:00:00:00:00:01' : null
+  }))
+}));
+window.L = { hasViewPermission: () => true, require: async name => ({
+  uci, ui, network: { getWifiDevices: async () => radios }, rpc: { declare: () => () => ({}) }
+})[name] };
+function populate() {
+  body.replaceChildren();
+  for (const n of Object.values(db.wireless)) {
+    const row = body.insertRow();
+    row.dataset.sid = n['.name'];
+    row.insertCell().dataset.name = '_badge';
+    const stat = row.insertCell();
+    stat.dataset.name = '_stat';
+    stat.innerHTML = n.mode ? '<div><span class="nowrap">Link</span></div>' : '<div><big><strong>Radio</strong></big></div>';
+    const actions = row.insertCell();
+    actions.className = 'cbi-section-actions';
+    actions.innerHTML = '<button class="cbi-button-action">Edit</button>';
+  }
+}
+populate();
+</script>
+<script src="../htdocs/luci-static/airwork/hotspot.js"></script>
+<script src="../htdocs/luci-static/airwork/wireless.js"></script>
+<script>
+const wait = () => new Promise(r => setTimeout(r, 30));
+const toggle = i => document.querySelectorAll('[role=switch]')[i].click();
+const confirmAction = () => q('.right button:last-child').click();
+function assert(ok, reason) { if (!ok) throw Error(reason); }
+async function check() {
+  await wait();
+  assert(q('.aw-wifi-board').textContent.includes('共用 2.4 GHz'), 'Shared route');
+  toggle(2);
+  await wait();
+  assert(scans === 1 && q('.aw-wifi-pick strong').textContent === '<Guest>', 'Scan on enable');
+  q('.right button').click();
+  assert(!saves, 'Cancel has no writes');
+  toggle(2);
+  await wait();
+  q('.aw-wifi-pick').click();
+  q('.aw-wifi-join input').value = 'x'.repeat(12);
+  confirmAction();
+  await wait();
+  const backup = db.wireless.trm_uplink1;
+  assert(backup.network === 'wwan' && backup.disabled === '1' && db.travelmate.new.enabled === '1', 'Standby');
+  populate();
+  await wait();
+  assert(q('.aw-wifi-board').textContent.includes('备用'), 'Standby label');
+  toggle(0);
+  confirmAction();
+  await wait();
+  assert(db.wireless.office.disabled === '1' && db.travelmate.office.enabled === '0' && backup.disabled === '0', 'Handoff');
+  assert(!db.wireless.home.disabled && !db.wireless.home5.disabled, 'AP preservation');
+  selected = 'b';
+  populate();
+  await wait();
+  assert(q('.aw-wifi-board').textContent.includes('共用 5 GHz'), 'Shared reverse route');
+  toggle(0);
+  await wait();
+  q('.aw-wifi-pick').click();
+  assert(!q('.aw-wifi-join input'), 'Reuse saved network');
+  confirmAction();
+  await wait();
+  assert(db.travelmate.office.enabled === '1' && backup.disabled === '0', 'New standby');
+  populate();
+  await wait();
+  toggle(1);
+  confirmAction();
+  await wait();
+  assert(db.wireless.home.disabled === '1' && backup.disabled === '0', 'Independent hotspot');
+  populate();
+  await wait();
+  pending = true;
+  toggle(1);
+  await wait();
+  assert(saves === 4 && applies === 4, 'Pending changes guarded');
+  pending = false;
+  toggle(1);
+  await wait();
+  assert(db.wireless.home.disabled === '0' && applies === 5, 'Hotspot on');
+}
+check().then(() => q('output').textContent = 'PASS', e => q('output').textContent = 'FAIL ' + e.message);
+</script>
+</html>

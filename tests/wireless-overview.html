@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Airwork wireless overview</title>
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-tokens.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/luci-state.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-components.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/main.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/wireless.css">
+<body data-page="admin-network-wireless">
+<div id="view"><table class="table cbi-section-table"><tbody></tbody></table></div>
+<output>Testing…</output>
+<script>
+const body = document.querySelector('tbody');
+const nets = ['ap','sta','sta','ap','mesh'].map((mode, index) => ({
+  getName: () => 'net' + index,
+  getMode: () => mode,
+  getSSID: () => '<Test & ' + index + '>',
+  get: () => index === 2 ? '1' : '0',
+  getActiveBSSID: () => index === 1 ? '00:00:00:00:00:00' : '02:00:00:00:00:01',
+  isUp: () => index !== 2,
+  ubus: () => 0
+}));
+const radio = {
+  getName: () => 'radio0',
+  getWifiNetworks: async () => nets,
+  get: () => '0',
+  isUp: () => true,
+  ubus: (_, kind, key) => ({frequency: 2412, channel: 1, htmode: 'HE20'})[key]
+};
+window.L = { require: async name => name === 'network'
+  ? { getWifiDevices: async () => [radio] }
+  : { declare: () => () => Promise.resolve({}) } };
+function populate() {
+  body.replaceChildren();
+  for (const item of [radio, ...nets]) {
+    const row = body.insertRow();
+    row.className = 'tr cbi-section-table-row';
+    row.dataset.sid = item.getName();
+    row.insertCell().dataset.name = '_badge';
+    const stat = row.insertCell();
+    stat.dataset.name = '_stat';
+    stat.innerHTML = item === radio ? '<div><big><strong>802.11</strong></big></div>'
+      : '<div><span class="nowrap">Native</span>' + (item === nets[3] ? '<a href="#">Pending</a>' : '') + '</div>';
+    if (item === radio || nets.indexOf(item) < 3) {
+      const actions = row.insertCell();
+      actions.className = 'td cbi-section-actions';
+      // LuCI measures the short native labels before the theme expands them.
+      actions.style.width = actions.style.minWidth = '147px';
+      actions.innerHTML = item === radio
+        ? '<div><button class="cbi-button">重启</button><button class="cbi-button cbi-button-action">扫描</button><button class="cbi-button cbi-button-add">添加</button></div>'
+        : '<div><button class="cbi-button">禁用</button><button class="cbi-button">编辑</button><button class="cbi-button">移除</button></div>';
+    }
+  }
+}
+populate();
+</script>
+<script src="../htdocs/luci-static/airwork/hotspot.js"></script>
+<script src="../htdocs/luci-static/airwork/wireless.js"></script>
+<script>
+const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+async function check() {
+  await frame();
+  const summary = () => body.querySelector('.aw-link-details summary');
+  const states = () => Array.from(body.querySelectorAll('.aw-link-state'), el => el.textContent).join('/');
+  const valid = () => states() === '已开启/未连接/已禁用' &&
+    body.querySelector('.aw-link-name')?.textContent === '<Test & 0>' &&
+    body.querySelectorAll('[data-name="_stat"] > div').length === 6 &&
+    body.querySelector('[data-sid="net3"] a') && !body.querySelector('[data-sid="net4"] details');
+  if (!valid()) return false;
+  await document.fonts.ready;
+  body.querySelectorAll('.aw-link-name')[1].textContent = 'W'.repeat(32);
+  for (const selector of ['.aw-link-state', '.aw-link-name', '.aw-radio-toggle']) {
+    const xs = Array.from(body.querySelectorAll(selector), node => node.getBoundingClientRect().left);
+    if (Math.max(...xs) - Math.min(...xs) > 1) return false;
+  }
+  const table = body.closest('table').getBoundingClientRect();
+  for (const button of body.querySelectorAll('button')) {
+    const rect = button.getBoundingClientRect();
+    if (rect.left < table.left || rect.right > Math.min(table.right, innerWidth) + 1) return false;
+  }
+  summary().click();
+  await new Promise(resolve => setTimeout(resolve, 60));
+  populate();
+  await frame();
+  return valid() && summary().parentElement.open;
+}
+check().then(ok => document.querySelector('output').textContent = ok ? 'PASS' : 'FAIL');
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+.aw-wifi-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.aw-wifi-qr strong { font-size: var(--fs-h2); max-width: 100%; }
+.aw-wifi-qr span, .aw-wifi-qr p { color: var(--aw-text-2); font-size: var(--fs-sm); margin: 0; }
+.aw-wifi-qr canvas {
+  display: block;
+  width: min(100%, 264px, 47dvh);
+  height: auto;
+  aspect-ratio: 1;
+  margin-block: var(--sp-3);
+  border-radius: var(--r-inner);
+  image-rendering: pixelated;
+  color-scheme: light;
+  forced-color-adjust: none;
+}
+/* Keep the entire quiet zone visible even with large text on short screens. */
+@media (max-height: 600px) {
+  .aw-wifi-qr canvas { order: -1; margin-block: 0 var(--sp-1); }
+}
+@media (max-height: 500px) and (min-width: 480px) {
+  .aw-wifi-qr {
+    display: grid;
+    grid-template-columns: min(47dvh, 48%) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--sp-3);
+    align-items: start;
+    text-align: start;
+  }
+  .aw-wifi-qr canvas { grid-area: 1 / 1 / 4 / 2; width: 100%; margin: 0; }
+}
+.aw-hotspot-choices { display: grid; gap: var(--sp-2); }
+.aw-hotspot-choices button { white-space: normal; overflow-wrap: anywhere; min-height: 44px; }

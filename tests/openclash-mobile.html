@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Airwork OpenClash controls</title>
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-tokens.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/main.css">
+<style>
+/* Load the plugin's positioning constraints after the theme, as LuCI does. */
+.oc .oc-float-stack, .oc .oc-usage-help-float {
+  position: fixed; right: 16px; bottom: 16px; z-index: 9999;
+}
+.oc .oc-float-stack { display: flex; flex-direction: column; gap: 10px; }
+.oc .oc-usage-help-float { width: 44px; height: 44px; }
+@media (max-width: 480px) {
+  .oc .oc-usage-help-float { width: 36px; height: 36px; }
+}
+.oc .oc-float-stack .oc-usage-help-float { position: relative; inset: auto; }
+.oc #debug-copy-source.oc-usage-help-float { position: absolute; bottom: 12px; }
+</style>
+<body class="aw-body" data-page="admin-services-openclash-client">
+<div id="maincontent"><div id="view">
+  <div id="cbi-openclash" class="cbi-map">
+    <div class="oc" style="min-height:150vh;position:relative">
+      <div class="oc-float-stack">
+        <button class="oc-usage-help-float" id="guide-float">引导</button>
+        <button class="oc-usage-help-float" id="usage-help-float">帮助</button>
+      </div>
+      <button class="oc-usage-help-float" id="debug-copy-source">复制</button>
+    </div>
+  </div>
+</div></div>
+<nav class="aw-mobile-tabbar">
+  <a class="aw-mtab">总览</a><a class="aw-mtab">Wi-Fi</a><a class="aw-mtab">网络</a>
+  <a class="aw-mtab">代理</a><button class="aw-mtab" id="aw-mobile-more">更多</button>
+</nav>
+<script>
+const stack = document.querySelector('.oc-float-stack');
+const help = document.getElementById('usage-help-float');
+const more = document.getElementById('aw-mobile-more');
+const handlesTap = el => {
+  const r = el.getBoundingClientRect();
+  return r.width >= 44 && r.height >= 44 &&
+    el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+};
+function check() {
+  const mobile = innerWidth < 768;
+  const bar = more.parentElement.getBoundingClientRect();
+  const before = help.getBoundingClientRect();
+  let ok = handlesTap(help) && handlesTap(stack.firstElementChild) &&
+    (!mobile || (handlesTap(more) && before.bottom < bar.top)) &&
+    getComputedStyle(document.getElementById('debug-copy-source')).bottom === '12px';
+  for (const proxy of [false, true]) {
+    const actions = document.createElement('div');
+    if (proxy) {
+      actions.id = 'cbi-table-table';
+      actions.innerHTML = '<input type="button" id="test.Commit" value="保存"><input type="button" id="test.Apply" value="应用">';
+      document.getElementById('cbi-openclash').append(actions);
+    } else {
+      actions.className = 'cbi-page-actions';
+      actions.innerHTML = '<button class="cbi-button-save">保存</button>';
+      document.getElementById('view').append(actions);
+    }
+    if (getComputedStyle(actions).position === 'sticky') {
+      ok = ok && handlesTap(help) && help.getBoundingClientRect().bottom < actions.getBoundingClientRect().top;
+    }
+    actions.remove();
+  }
+  document.body.classList.add('aw-kbd-open');
+  ok = ok && handlesTap(help) && !more.getClientRects().length &&
+    (!mobile || help.getBoundingClientRect().bottom > before.bottom);
+  document.body.classList.remove('aw-kbd-open');
+  stack.after(help);
+  ok = ok && handlesTap(help) && (!mobile || help.getBoundingClientRect().bottom < bar.top);
+  stack.append(help);
+  document.documentElement.dataset.result = ok ? 'pass' : 'fail';
+  document.title = (ok ? 'PASS' : 'FAIL') + ' · Airwork OpenClash controls';
+}
+addEventListener('load', () => document.fonts.ready.then(check));
+addEventListener('resize', check);
+</script>
+</body>
+</html>

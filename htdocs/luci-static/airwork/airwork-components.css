@@ -1,11 +1,13 @@
+/* @style begin component-info */
 /* ==========================================================================
- * Airwork Unified Component Library (v1.0.0)
+ * Airwork Unified Component Library (v2.0.0)
  * - Ordered Concentric Geometry (Display 44/32/16px, Work 24/10/6px)
  * - Dynamic rem typography + WCAG 1.4.11 >=3:1 input borders
  * - Universal :active press states, Forced-Colors focus outlines, >=44px mobile touch
  * - Pure solid surfaces, ZERO decorative gradients, ZERO card backdrop-filter
  * - Progressive superellipse whitelist via @supports (corner-shape: superellipse(1.5))
  * ========================================================================== */
+/* @style end component-info */
 
 @supports (corner-shape: superellipse(1.5)) {
   .aw-group,
@@ -161,6 +163,7 @@
   container-type: inline-size;
   container-name: hero;
 }
+/* @style begin hero-layout */
 .aw-hero-split {
   display: grid;
   grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
@@ -220,14 +223,17 @@
 .aw-sim-matrix-wrap.is-collapsed .aw-ch-pair {
   flex: none;
 }
+/* @style end hero-layout */
 .aw-quick-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   flex: 1 1 auto;
   gap: 12px;
+  /* @style begin quick-card-frame */
   padding: 16px;
   border-radius: var(--r-card);
+  /* @style end quick-card-frame */
 }
 .aw-quick-sec {
   display: flex;
@@ -253,13 +259,13 @@
   padding: 3px;
   background: var(--aw-ch-tray);
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--r-tab-tray);
 }
 .aw-quick-seg-btn {
   min-height: 32px;
   padding: 6px 10px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--r-tab-item);
   background: transparent;
   color: var(--aw-text-2);
   font-family: var(--aw-font);
@@ -298,7 +304,7 @@
 .aw-quick-sim {
   text-align: left;
   padding: 9px 11px;
-  border-radius: 10px;
+  border-radius: var(--r-inner);
   border: 1px solid transparent;
   background: var(--aw-bg-soft);
   color: var(--aw-text);
@@ -331,6 +337,7 @@
 }
 .aw-quick-sim-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
@@ -362,9 +369,8 @@
   font-size: var(--fs-2xs);
   color: var(--aw-text-2);
   line-height: 1.35;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .aw-quick-sim:disabled:not(.is-selected) .aw-quick-sim-sub {
   color: var(--aw-text-3);
@@ -965,6 +971,7 @@
 }
 .aw-icon-btn:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--aw-focus-ring); }
 
+/* @style begin switch */
 /* ---- v3 4px-Inset Toggle Switch (48x28px; 44px touch target on mobile) ---- */
 .aw-switch {
   position: relative;
@@ -1001,6 +1008,7 @@
 }
 .aw-switch:focus-visible { outline: 2px solid transparent; outline-offset: 2px; box-shadow: var(--aw-focus-ring); }
 .aw-switch:disabled { opacity: 0.48; cursor: not-allowed; }
+/* @style end switch */
 
 /* ---- Segmented Control (fit-content >=32px pill) ---- */
 .aw-seg {
@@ -1507,11 +1515,13 @@ dialog.aw-right-drawer .aw-form-grid {
   .aw-seg > button { min-height: 38px; padding: 0 12px; }
   .aw-icon-btn,
   .aw-toast-close { min-width: 44px; min-height: 44px; }
+  /* @style begin touch-switch */
   .aw-switch::before {
     content: "";
     position: absolute;
     inset: -8px -4px;
   }
+  /* @style end touch-switch */
   dialog.aw-right-drawer {
     width: 100vw;
     border-radius: 0;
@@ -1557,3 +1567,4 @@ dialog.aw-right-drawer .aw-form-grid {
     background: ButtonText;
   }
 }
+/* @style slot disclosures */

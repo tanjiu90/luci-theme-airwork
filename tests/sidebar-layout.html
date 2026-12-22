@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Airwork sidebar pin</title>
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-tokens.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/luci-state.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-components.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/main.css">
+<body class="aw-body">
+<div class="aw-shell">
+  <aside class="aw-sider">
+    <div class="aw-sider-brand">
+      <a class="aw-brand-link" href="#home">
+        <span class="aw-brand-mark"><img src="../htdocs/luci-static/airwork/images/logo.svg" width="32" height="32" alt=""></span>
+        <span class="aw-brand-copy"><span class="aw-brand-name">OpenWrt</span></span>
+      </a>
+    </div>
+    <nav class="aw-sider-nav"></nav>
+    <div class="aw-sider-foot">
+      <button type="button" class="aw-sidebar-pin" aria-pressed="false" aria-label="固定侧栏">
+        <svg width="20" height="20" aria-hidden="true"></svg>
+      </button>
+      <span class="aw-sider-ver">OpenWrt 25.12.6</span>
+      <a class="aw-sider-logout" href="#logout" aria-label="退出">
+        <svg width="20" height="20" aria-hidden="true"></svg>
+      </a>
+    </div>
+  </aside>
+  <main class="aw-main"><output>Testing…</output></main>
+</div>
+<script>
+const side = document.querySelector('.aw-sider');
+const pin = document.querySelector('.aw-sidebar-pin');
+const logo = document.querySelector('.aw-brand-mark img');
+const output = document.querySelector('output');
+const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+async function check() {
+  if (innerWidth < 768) {
+    output.textContent = side.offsetWidth === 0 ? 'PASS' : 'FAIL';
+    return;
+  }
+  const logout = document.querySelector('.aw-sider-logout');
+  const initial = side.offsetWidth;
+  const { x, y } = pin.querySelector('svg').getBoundingClientRect();
+  const hit = () => {
+    const rect = pin.getBoundingClientRect();
+    const style = getComputedStyle(pin);
+    return pin.contains(document.elementFromPoint(x + 10, y + 10)) &&
+      rect.width >= 44 && rect.height >= 44 &&
+      rect.y >= document.querySelector('.aw-sider-nav').getBoundingClientRect().bottom &&
+      style.borderTopWidth === '0px' && style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+      style.boxShadow === 'none';
+  };
+  const version = document.querySelector('.aw-sider-ver');
+  const row = () => {
+    const left = pin.getBoundingClientRect();
+    const middle = version.getBoundingClientRect();
+    const right = logout.getBoundingClientRect();
+    return left.y === right.y && left.right <= middle.left && middle.right <= right.left &&
+      right.width >= 44 && right.height >= 44 && version.scrollWidth <= version.clientWidth &&
+      pin.parentElement.offsetHeight <= 60;
+  };
+  let ok = hit() && !logout.offsetWidth && !version.offsetWidth;
+  side.classList.add('is-preview');
+  do {
+    await frame();
+    ok = ok && hit();
+  } while (side.getAnimations().some(animation => animation.playState === 'running'));
+  const expanded = side.offsetWidth;
+  const copy = document.querySelector('.aw-brand-copy').getBoundingClientRect();
+  ok = ok && row() && copy.left > logo.getBoundingClientRect().right &&
+    copy.left - logo.getBoundingClientRect().right <= 14;
+  document.documentElement.classList.add('aw-sidebar-pinned');
+  side.classList.remove('is-preview');
+  pin.setAttribute('aria-pressed', 'true');
+  await frame();
+  output.textContent = ok && hit() && row() &&
+    expanded > initial && side.offsetWidth === expanded ? 'PASS' : 'FAIL';
+}
+window.addEventListener('load', check);
+</script>
+</body>
+</html>

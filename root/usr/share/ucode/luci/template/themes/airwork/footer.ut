@@ -1,4 +1,5 @@
 		{% if (!blank_page): %}
+{# @theme begin board #}
 		{%
 			const _aw_board = ubus.call('system', 'board') ?? {};
 			const _aw_host = striptags(_aw_board.hostname ?? 'OpenWrt');
@@ -8,17 +9,19 @@
 			const _aw_luci_short = trim(replace(_aw_luci_raw, /\s*\(HEAD detached[^)]*\)\s*branch\b|\s+branch$/gi, '')) || 'LuCI';
 			const _aw_zh = match(dispatcher.lang ?? '', /^zh/i) != null;
 		-%}
+{# @theme end board #}
 					</div><!-- /.aw-workspace -->
 					</div><!-- /.aw-content-inner -->
 				</main>
 
+{# @theme begin about #}
 				<footer class="aw-footer">
 					<span class="aw-footer-meta">
 						{{ entityencode(_aw_host) }} ·
 						<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">{{ version.distname }} {{ version.distversion }}</a>
 						·
 						<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer" title="{{ entityencode(_aw_luci_raw, true) }}">{{ _aw_luci_short }}</a>
-						· Airwork
+						· Airwork<span hidden class="aw-font-credit"> · {{ _aw_zh ? '字体' : 'Font' }} MiSans</span>
 						{% if (lua_active): %} · Lua{% endif %}
 					</span>
 					<ul class="breadcrumb" id="modemenu" style="display:none"></ul>
@@ -26,6 +29,7 @@
 			</div><!-- /.aw-main -->
 		</div><!-- /.aw-shell -->
 
+{# @theme end about #}
 		<!-- Mobile 5-Item Floating Pill Bottom Tabbar (<768px) -->
 		<nav class="aw-mobile-tabbar" id="aw-mobile-tabbar" aria-label="{{ _aw_zh ? '移动端主导航' : 'Mobile navigation' }}"></nav>
 
@@ -34,10 +38,12 @@
 			<div class="aw-drawer-sheet">
 				<div class="aw-drawer-head">
 					<div class="aw-brand-link">
-						<span class="aw-brand-mark"><img src="{{ media }}/images/logo.svg?v=1.0.0" alt="" width="30" height="30"></span>
+						<span class="aw-brand-mark"><img src="{{ media }}/images/logo.svg?v=2.0.0" alt="" width="30" height="30"></span>
 						<span class="aw-brand-copy">
 							<span class="aw-brand-name">{{ entityencode(_aw_host) }}</span>
+{# @theme begin drawer-subtitle #}
 							<span class="aw-brand-cap">{{ entityencode(_aw_sub) }}</span>
+{# @theme end drawer-subtitle #}
 						</span>
 					</div>
 					<button type="button" class="aw-icon-btn" id="aw-drawer-close" aria-label="{{ _aw_zh ? '关闭导航菜单' : 'Close navigation' }}" autofocus>
@@ -45,9 +51,11 @@
 					</button>
 				</div>
 				<div class="aw-drawer-quick" id="aw-drawer-quick"></div>
+{# @theme begin drawer-links #}
 				<nav class="aw-sider-nav" id="aw-drawer-nav" aria-label="{{ _('Navigation') }}"></nav>
 				<div class="aw-drawer-foot">
 					<a class="aw-btn aw-btn--danger" style="width:100%" href="{{ dispatcher.build_url('admin/logout') }}">{{ _aw_zh ? '退出登录' : _('Log out') }}</a>
+{# @theme end drawer-links #}
 				</div>
 			</div>
 		</dialog>

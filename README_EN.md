@@ -2,6 +2,11 @@
 
 [中文](README.md) | [English](README_EN.md)
 
+**This branch contains the generic OpenWrt theme v2.0.0 and the F50 Pro theme add-on v2.2.64.** [Build and verification notes](docs/profiles.md). The online installer still targets the published generic release.
+
+- **Generic OpenWrt** (including GL-MT3600BE) offers hotspot sharing on the overview page. Choose a network if more than one is available. Wireless and Interfaces show USB adapters on supported devices.
+- **F50 Pro** shows a QR icon next to the local hotspot on the dashboard. On phones, expand the link details to see signal quality, band and usage. The modular packager handles packaging and signing for this build.
+
 **Airwork** is a **Surface-First Light & Deep Slate-Blue Dark workbench theme** for modern **OpenWrt (`23.05` / `24.10` / `25.12+` ucode LuCI)**. Distributed as architecture-independent static assets + ucode `.ut` templates (`Architecture: all`), it works cleanly across `x86_64`, `ARM64`, `MIPS`, and SBC/router targets without modifying any core OpenWrt OS files.
 
 > **Universal by design**: Navigation and mobile quick bars are built 100% from the live LuCI menu tree. Installed packages (OpenClash, PassWall / HomeProxy / Mihomo / Nikki, Tailscale, ZeroTier, WireGuard, ttyd, and any custom `services/*` apps) appear automatically; absent routes are omitted with zero dead links.
@@ -25,8 +30,7 @@
 - **Surface-First Tonal Hierarchy & Dual Modes**: High-legibility Airy Daylight light mode and harmonic Deep Slate-Blue dark mode with WCAG 2.2 AA contrast targets plus `@media (prefers-contrast: more)` and Windows `forced-colors` accessibility rules.
 - **Self-Hosted Subset Typography**: Bundles WOFF2 subset **Alibaba PuHuiTi 3.0** Regular + SemiBold (`~356 KiB` total) for crisp rendering even on isolated offline LANs.
 - **Adaptive 3-Tier Shell & `Ctrl+K` Command Palette**:
-  - `>=1536px`: Dual quick icon rail + floating sidebar;
-  - `768–1535px`: Single floating sidebar or tablet drawer;
+  - At `768px` and above, hover over the sidebar to preview menu labels. The bottom-left icon pins or collapses the sidebar. The browser remembers your preference. Expand the sidebar to see the version and log out.
   - `<768px`: Native `<dialog>` drawer + adaptive 5-item floating bottom pill bar (populates 4 distinct live categories + `More`);
   - `Ctrl+K`: Instant client-side search across all LuCI routes, sub-views, and theme actions.
 - **Automatic Bilingual UI (`zh` / `en`)**: Templates and navigation labels automatically switch between Chinese (`zh_*`) and English based on LuCI `<html lang>`.
@@ -122,13 +126,14 @@ apk del luci-theme-airwork          # 25.12+
 - Build local release archives (`.tar.gz`, `.ipk`, `SHA256SUMS.txt`):
 
 ```sh
-python scripts/build_release.py --tag v1.0.0
+python scripts/build_release.py --profile generic
+python scripts/build_release.py --profile f50pro
 ```
 
 - Run the automated hygiene, Node VM, and WSL installer sandbox test suite:
 
 ```sh
-pytest tests/test_airwork_theme.py -v
+python -m pytest tests -v
 ```
 
 ---

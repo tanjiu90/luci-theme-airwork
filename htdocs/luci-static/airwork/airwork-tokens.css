@@ -1,5 +1,6 @@
+/* @style begin font-faces */
 /* ==========================================================================
- * Airwork Unified Design Tokens (v1.0.0)
+ * Airwork Unified Design Tokens (v2.0.0)
  * Surface-First OpenWrt LuCI theme tokens:
  * - Default Light (Apple HIG Airy Daylight) + Harmonic Deep Slate-Blue Dark
  * - Surface-First tonal hierarchy (filled controls + WCAG 1.4.11 >=3:1 input borders)
@@ -10,14 +11,14 @@
 
 @font-face {
   font-family: "Alibaba PuHuiTi UI";
-  src: url("./fonts/AlibabaPuHuiTi-Regular.woff2?v=1.0.0") format("woff2");
+  src: url("./fonts/AlibabaPuHuiTi-Regular.woff2?v=2.0.0") format("woff2");
   font-style: normal;
   font-weight: 400 500;
   font-display: swap;
 }
 @font-face {
   font-family: "Alibaba PuHuiTi UI";
-  src: url("./fonts/AlibabaPuHuiTi-SemiBold.woff2?v=1.0.0") format("woff2");
+  src: url("./fonts/AlibabaPuHuiTi-SemiBold.woff2?v=2.0.0") format("woff2");
   font-style: normal;
   font-weight: 600 900;
   font-display: swap;
@@ -26,17 +27,22 @@
 /* ==========================================================================
  * Default Light Mode (Airy Daylight — Airwork Native Surface Hierarchy)
  * ========================================================================== */
+/* @style end font-faces */
 :root {
   color-scheme: light;
 
   /* Typography & Dynamic rem Scale (16px root default -> supports 200% browser scaling) */
-  --aw-font: "Alibaba PuHuiTi UI", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, "Noto Sans CJK SC", sans-serif;
-  --aw-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Alibaba PuHuiTi UI", "PingFang SC", "Microsoft YaHei UI", monospace;
+  /* @style begin font-families */
+  --aw-font: "Airwork MiSans", "MiSans", "Alibaba PuHuiTi UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --aw-font-mono: "SFMono-Regular", Menlo, "Liberation Mono", "Airwork MiSans", "Alibaba PuHuiTi UI", "PingFang SC", monospace;
+  /* @style end font-families */
   --fs-2xs: 0.75rem;      /* 12px readability floor */
   --fs-xs: 0.78125rem;    /* 12.5px */
   --fs-sm: 0.8125rem;     /* 13px */
   --fs-md: 0.84375rem;    /* 13.5px */
-  --fs-body: 0.90625rem;  /* 14.5px */
+  /* @style begin body-scale */
+  --fs-body: 0.9375rem;   /* 15px */
+  /* @style end body-scale */
   --fs-lg: 0.96875rem;    /* 15.5px */
   --fs-h3: 1rem;          /* 16px */
   --fs-h2: 1.0625rem;     /* 17px */
@@ -54,10 +60,14 @@
 
   /* Shell Dimensions */
   --aw-rail-w: 56px;
+  /* @style begin sidebar-width */
   --aw-sider-w: 224px;
+  /* @style end sidebar-width */
   --aw-shell-gap: 12px;
   --aw-header-h: 64px;
+  /* @style begin page-width */
   --aw-page-max: 1440px;
+  /* @style end page-width */
 
   /* Ordered Concentric Radius Hierarchy (R_outer - Padding = R_inner; R_min = 6px) */
   --aw-panel-pad: 14px;    /* Uniform 4-side Work card inset (24 - 14 = 10px; mobile: 20 - 10 = 10px) */
@@ -91,9 +101,11 @@
   --ease-emph: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* ---- Light Mode Surface & Border Tokens ---- */
-  --aw-bg: #EDF0F5;
+  /* @style begin surface-colors */
+  --aw-bg: #F5F6F8;
   --aw-surface-group: #F4F7FC;
   --aw-chrome: #F4F7FC;
+  /* @style end surface-colors */
   --aw-card: #FFFFFF;
   --aw-card-solid: #FFFFFF;
   --aw-card-hover: #FAFBFE;
@@ -175,14 +187,18 @@
   --aw-cyan-soft: #EDF4FF;
 
   /* ---- Controls, Progress & Data Charts ---- */
+  /* @style begin switch-palette */
   --aw-switch-on: #34C759;
   --aw-switch-off: #D5DCE6;
   --aw-switch-knob: #FFFFFF;
+  /* @style end switch-palette */
 
   --aw-progress-track: #E2E8F3;
-  --aw-progress-fill: #535FC0;
+  /* @style begin chart-colors */
+  --aw-progress-fill: #276ECD;
 
-  --aw-chart-1: #535FC0;
+  --aw-chart-1: #0864CE;
+  /* @style end chart-colors */
   --aw-chart-2: #41680D;
   --aw-chart-3: #00658F;
   --aw-chart-4: #8D4A16;
@@ -198,7 +214,9 @@
   --aw-shadow-modal: 0 24px 64px rgba(20, 26, 51, 0.18), 0 4px 16px rgba(20, 26, 51, 0.08);
   --aw-focus-ring: 0 0 0 2px var(--aw-card), 0 0 0 4px var(--aw-focus);
 
+  /* @style begin aliases-info */
   /* ---- Universal Alias Bridge (LuCI Bootstrap / Core / Custom Views) ---- */
+  /* @style end aliases-info */
   --surface: var(--aw-card);
   --surface-sunken: var(--aw-bg-soft);
   --background: var(--aw-bg);
@@ -224,6 +242,7 @@
   --app-shadow-md: var(--aw-shadow);
   --font-mono: var(--aw-font-mono);
 
+/* @style slot custom-aliases */
   /* LuCI Bootstrap/core bridge */
   --background-color-high: var(--aw-card);
   --background-color-medium: var(--aw-bg-soft);
@@ -332,7 +351,9 @@
   --aw-cyan-soft: #2B3A63;
 
   --aw-switch-on: #30D158;
+  /* @style begin dark-switch */
   --aw-switch-off: #3E4B63;
+  /* @style end dark-switch */
   --aw-switch-knob: #FFFFFF;
 
   --aw-progress-track: #35425B;
@@ -381,6 +402,7 @@
     --aw-text-3: #434E64;
     --aw-switch-on: #1E8E3E;
     --aw-switch-off: #758299;
+/* @style slot contrast-switch */
   }
   :root[data-theme="dark"] {
     --aw-border: #8799B3;

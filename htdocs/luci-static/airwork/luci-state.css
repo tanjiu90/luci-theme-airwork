@@ -196,6 +196,7 @@ textarea[readonly]:not([disabled]) {
 .cbi-dropdown[empty] > ul {
   max-width: 1px;
 }
+/* @style slot standalone-dropdown */
 .cbi-dropdown > .open {
   flex: 0 0 auto;
   display: inline-flex;
@@ -327,7 +328,9 @@ textarea[readonly]:not([disabled]) {
   display: inline-flex;
   flex-direction: column;
   gap: 6px;
+  /* @style begin list-width */
   min-width: 210px;
+  /* @style end list-width */
   max-width: min(440px, 100%);
   width: 100%;
 }
@@ -378,6 +381,7 @@ textarea[readonly]:not([disabled]) {
   flex: 0 0 auto;
 }
 
+/* @style slot list-controls */
 /* 8. File Browser (.cbi-filebrowser) */
 .cbi-filebrowser {
   display: none;

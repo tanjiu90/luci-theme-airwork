@@ -1,0 +1,26 @@
+{
+  "addon": "theme-f50v3",
+  "name": "F50 Pro v3 空气感工作台主题",
+  "version": "2.2.64",
+  "description": "对齐小螃蟹 v3 设计语言的 LuCI 主题：Surface-First 面主导层次、有序同心圆角层级规范、默认浅色空气感 + 苹果深空灰蓝暗夜切换、全站零装饰渐变、本地 MiSans 字体、12 项高内聚导航、无箭头极细滚动条与零缺口表格裁切；热拔自动回退原主题零残留",
+  "category": "custom",
+  "priority": 35,
+  "protected_ui": false,
+  "requires_model": "f50pro",
+  "requires_paths": [
+    "/usr/bin/ucode"
+  ],
+  "requires_addons": [],
+  "overrides_base_files": [],
+  "own_services": [],
+  "boot_only_services": [
+    "f50pro-theme-f50v3"
+  ],
+  "conditional_start": {},
+  "restart_services": [],
+  "uci_configs": [
+    "luci"
+  ],
+  "hotplug_safe": true,
+  "default_in_base": true
+}

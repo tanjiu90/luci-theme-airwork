@@ -1,5 +1,5 @@
 /* ==========================================================================
- * Airwork Shared UI Runtime (v1.0.0)
+ * Airwork Shared UI Runtime (v2.0.0)
  * Supports:
  * - AirworkUI.openModal(opts):  Centered 28px <dialog> (440 / 560 / 680px)
  * - AirworkUI.openDrawer(opts): Right Slide-over 24px <dialog> (560 / 720px; <768px full screen)
@@ -22,6 +22,7 @@
   var activeModals = [];
   var luciOverlayObserver = null;
   var activeHoverSelect = null;
+  var selectSeq = 0;
   var hoverChevronSvg = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>';
   var hoverCheckSvg = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6"/></svg>';
 
@@ -546,7 +547,10 @@
       var paired = wrapLive && (existing.overlay
         ? (typeof wrap.contains === 'function' ? wrap.contains(selectEl) : selectEl.parentNode === wrap)
         : (wrap.parentNode === selectEl.parentNode));
-      if (paired) return existing;
+      if (paired) {
+        if (existing.syncLabel) existing.syncLabel();
+        return existing;
+      }
       existing.destroy();
     }
     if (!shouldEnhanceSelect(selectEl, opts)) {
@@ -555,7 +559,7 @@
 
     var overlay = !!opts.overlay || selectEl.id === 'aw-rt-select';
     var wrapClass = opts.wrapClass || (selectEl.id === 'aw-rt-select' ? 'aw-hsel--rt' : '');
-    var fullClasses = ['aw-select', 'f50k-select', 'f50v-select', 'f50r-select', 'vr-select', 'f50u-select'];
+    var fullClasses = ['aw-select'];
     var autoFull = false;
     for (var fc = 0; fc < fullClasses.length; fc++) {
       if (hasClass(selectEl, fullClasses[fc])) { autoFull = true; break; }
@@ -604,20 +608,41 @@
 
     var menu = document.createElement('div');
     menu.className = 'aw-hsel-menu';
+    menu.id = 'aw-hsel-list-' + (++selectSeq);
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
     var list = document.createElement('div');
     list.className = 'aw-hsel-list';
     menu.appendChild(list);
 
-    var labelText = selectEl.getAttribute('aria-label') || '';
-    if (!labelText && selectEl.id) {
-      try {
-        var assocLabel = document.querySelector('label[for="' + selectEl.id + '"]');
-        if (assocLabel) labelText = (assocLabel.textContent || '').trim();
-      } catch (e) {}
+    // LuCI can build the select, its label and the row in separate detached fragments.
+    function syncLabel() {
+      var labelText = selectEl.getAttribute('aria-label') || '';
+      var labelledBy = selectEl.getAttribute('aria-labelledby');
+      if (labelledBy) {
+        labelText = labelledBy.split(/\s+/).map(function (id) {
+          var el = document.getElementById(id);
+          return el ? el.textContent.trim() : '';
+        }).filter(Boolean).join(' ') || labelText;
+      }
+      var label = selectEl.labels && selectEl.labels[0];
+      if (!label && !labelText && selectEl.id && !('labels' in selectEl)) {
+        try { label = document.querySelector('label[for="' + selectEl.id + '"]'); } catch (e) {}
+      }
+      if (!labelText && label) {
+        if (label.contains && label.contains(selectEl)) {
+          // Exclude the option list and our own proxy text inside a wrapping label.
+          var copy = label.cloneNode(true);
+          copy.querySelectorAll('select, .aw-hsel').forEach(function (node) { node.remove(); });
+          labelText = copy.textContent.trim();
+        } else {
+          labelText = label.textContent.trim();
+        }
+      }
+      if (labelText) menu.setAttribute('aria-label', labelText);
+      else menu.removeAttribute('aria-label');
+      btn.setAttribute('aria-label', labelText ? (labelText + '：' + lbl.textContent) : lbl.textContent);
     }
-    if (labelText) menu.setAttribute('aria-label', labelText);
 
     var isOpen = false, isPinned = false, hoverAt = 0, closeTimer = null;
     var syncing = false, destroyed = false, menuDirty = true;
@@ -712,6 +737,7 @@
           var ob = document.createElement('button');
           ob.type = 'button';
           ob.className = 'aw-hsel-opt' + (active ? ' is-active' : '');
+          ob.setAttribute('tabindex', '-1');
           ob.setAttribute('role', 'option');
           ob.setAttribute('aria-selected', active ? 'true' : 'false');
           ob.disabled = optDisabled;
@@ -753,6 +779,7 @@
 
       var target = getPortalTarget();
       if (menu.parentNode !== target) target.appendChild(menu);
+      btn.setAttribute('aria-controls', menu.id);
       if (menuDirty) rebuildOptions();
 
       if (!isOpen) {
@@ -799,7 +826,7 @@
         var selOpt = resolveSelectedOption();
         var curText = selOpt ? (selOpt.textContent || selOpt.label || selOpt.value || '').trim() : '';
         lbl.textContent = curText || selectEl.value || '';
-        btn.setAttribute('aria-label', labelText ? (labelText + '：' + lbl.textContent) : lbl.textContent);
+        syncLabel();
 
         menuDirty = true;
         if (wrap.hidden || btn.disabled) {
@@ -824,7 +851,15 @@
       var next = edge || cur < 0
         ? (delta > 0 ? 0 : items.length - 1)
         : (cur + delta + items.length) % items.length;
-      focusNoScroll(items[next]);
+      var item = items[next];
+      focusNoScroll(item);
+      // Only move the list viewport. The page or drawer must stay in place.
+      if (list.getBoundingClientRect && item.getBoundingClientRect) {
+        var visible = list.getBoundingClientRect();
+        var row = item.getBoundingClientRect();
+        if (row.top < visible.top) list.scrollTop += row.top - visible.top;
+        else if (row.bottom > visible.bottom) list.scrollTop += row.bottom - visible.bottom;
+      }
     }
 
     function hasNode(box, t) {
@@ -883,7 +918,9 @@
       }
     });
     btn.addEventListener('keydown', function (ev) {
-      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (ev.key === 'Tab') {
+        closeMenu(false);
+      } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
         ev.preventDefault();
         openMenu(true);
         moveFocus(ev.key === 'ArrowDown' ? 1 : -1);
@@ -904,7 +941,8 @@
         ev.preventDefault();
         moveFocus(ev.key === 'Home' ? 1 : -1, true);
       } else if (ev.key === 'Tab') {
-        closeMenu(false);
+        // The menu lives in a portal. Resume native Tab order at its trigger.
+        closeMenu(true);
       }
     });
 
@@ -988,7 +1026,7 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ['disabled', 'hidden', 'style', 'class', 'selected']
+        attributeFilter: ['disabled', 'hidden', 'style', 'class', 'selected', 'aria-label', 'aria-labelledby']
       });
       if (canTrackConn && document.body) {
         lifeObs = new MutationObserver(function () {
@@ -996,7 +1034,11 @@
           var paired = overlay
             ? (typeof wrap.contains === 'function' ? wrap.contains(selectEl) : selectEl.parentNode === wrap)
             : (wrap.parentNode === selectEl.parentNode);
-          if (selectEl.isConnected && wrapConnected && paired) { wasConnected = true; return; }
+          if (selectEl.isConnected && wrapConnected && paired) {
+            if (!wasConnected) syncLabel();
+            wasConnected = true;
+            return;
+          }
           if (wasConnected) {
             var restoreFocus = destroy();
             if (selectEl.isConnected && selectEl.parentNode) {
@@ -1017,6 +1059,7 @@
       button: btn,
       menu: menu,
       overlay: overlay,
+      syncLabel: syncLabel,
       sync: syncDisplay,
       close: function () { closeMenu(false); },
       destroy: destroy

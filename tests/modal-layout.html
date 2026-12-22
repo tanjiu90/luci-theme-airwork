@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Airwork modal layout regression</title>
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-tokens.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/luci-state.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-components.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/main.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/wireless.css">
+<body class="aw-body modal-overlay-active" data-page="admin-network-wireless">
+<div id="modal_overlay">
+  <div class="modal" style="max-width:90%;max-height:none">
+    <h4>Wireless scan</h4>
+    <table class="table">
+      <tr class="tr table-titles"><th>Signal</th><th>SSID</th><th>Channel</th><th>Mode</th><th>BSSID</th><th>Encryption</th><th></th></tr>
+    </table>
+    <div class="right"><button class="btn" data-state="stop">Stop refresh</button><button class="btn">Dismiss</button></div>
+  </div>
+</div>
+<script>
+const table = document.querySelector('table');
+const modal = table.parentElement;
+const title = modal.querySelector('h4');
+const footer = modal.querySelector('.right');
+for (let i = 0; i < 64; i++) {
+  const row = document.createElement('tr');
+  row.className = 'tr';
+  row.innerHTML = '<td><span class="ifacebadge">-48/-92 dBm</span></td><td>Example-long-wireless-network-01</td>' +
+    '<td>44</td><td>Master</td><td>02:00:00:00:00:01</td><td>mixed WPA2/WPA3 PSK, SAE (CCMP)</td>' +
+    '<td class="td cbi-section-actions"><button class="cbi-button">Join Network</button></td>';
+  table.append(row);
+}
+function hit(el) {
+  const r = el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+}
+function check() {
+  table.scrollTop = 0;
+  const r = modal.getBoundingClientRect();
+  const controls = [title, ...footer.children];
+  const fits = r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1;
+  const start = controls.every(hit) && hit(table.querySelector('td button'));
+  table.scrollTop = table.scrollHeight;
+  const end = controls.every(hit) && hit(table.lastElementChild.querySelector('button'));
+  const ok = fits && start && end && table.scrollWidth <= table.clientWidth + 1;
+  document.documentElement.dataset.result = ok ? 'pass' : 'fail';
+  document.title = (ok ? 'PASS' : 'FAIL') + ' · Airwork wireless scan';
+  table.scrollTop = 0;
+}
+window.addEventListener('load', () => document.fonts.ready.then(check));
+window.addEventListener('resize', check);
+</script>
+</body>
+</html>

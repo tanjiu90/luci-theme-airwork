@@ -20,8 +20,10 @@ jobs:
       - name: Install pytest
         run: pip install pytest
       - name: Run syntax, behavioral and sandbox tests
-        run: pytest tests/test_airwork_theme.py -v
+        run: python -m pytest tests -v
       - name: Verify release build
         run: |
-          python scripts/build_release.py --tag v1.0.0 --out-dir dist/ci-check
+          python scripts/build_release.py --out-dir dist/ci-check
           (cd dist/ci-check && sha256sum -c SHA256SUMS.txt)
+          python scripts/build_release.py --profile f50pro --out-dir dist/ci-f50pro
+          (cd dist/ci-f50pro && sha256sum -c SHA256SUMS.txt)

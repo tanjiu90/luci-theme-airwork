@@ -3,6 +3,7 @@
 'require ui';
 'require rpc';
 
+// @menu begin routes
 /* ==========================================================================
  * Airwork LuCI Navigation, Dynamic Module IA, Sub-Hub & Page Enhancer
  * - Strictly driven by live OpenWrt LuCI menu tree (zero hardcoded dead links!)
@@ -24,14 +25,14 @@ var DOMAIN_DEFS = [
 var MODULE_DEFS = [
 	// Domain 1: Overview & Monitoring
 	{
-		id: 'overview', domain: 'overview', label: IS_ZH ? '系统概览' : 'Overview', icon: 'overview', rail: true,
+		id: 'overview', domain: 'overview', label: IS_ZH ? '系统概览' : 'Overview', icon: 'overview',
 		routes: [
 			{ rel: 'status/overview', label: IS_ZH ? '系统概览' : 'Status',   aliases: 'overview status 概览 内存 存储 dhcp' },
 			{ rel: 'home',            label: IS_ZH ? '运行看板' : 'Dashboard', aliases: 'dashboard home 看板 首页' }
 		]
 	},
 	{
-		id: 'monitor', domain: 'overview', label: IS_ZH ? '监控与诊断' : 'Monitor & Logs', icon: 'chart', rail: true,
+		id: 'monitor', domain: 'overview', label: IS_ZH ? '监控与诊断' : 'Monitor & Logs', icon: 'chart',
 		routes: [
 			{ rel: 'status/realtime',     label: IS_ZH ? '实时图表' : 'Realtime',    aliases: 'realtime load bandwidth graph 负载 带宽 无线 连接' },
 			{ rel: 'status/logs/syslog',  label: IS_ZH ? '系统日志' : 'System Log',  aliases: 'syslog log 系统日志' },
@@ -48,16 +49,16 @@ var MODULE_DEFS = [
 
 	// Domain 2: Network & Services
 	{
-		id: 'wifi', domain: 'network', label: IS_ZH ? '无线 Wi-Fi' : 'Wireless', icon: 'wifi', rail: true,
+		id: 'wifi', domain: 'network', label: IS_ZH ? '无线 Wi-Fi' : 'Wireless', icon: 'wifi',
 		routes: [
-			{ rel: 'network/wireless',      label: IS_ZH ? '无线热点' : 'Wireless', aliases: 'wireless wifi ap ssid 无线 热点' },
+			{ rel: 'network/wireless',      label: IS_ZH ? '无线热点' : 'Wireless', aliases: 'wireless wifi ap ssid usb qr code hotspot share 无线 网卡 热点分享 分享热点 二维码 扫码' },
 			{ rel: 'network/wifi-repeater', aliases: 'repeater wwan 中继' }
 		]
 	},
 	{
-		id: 'netcfg', domain: 'network', label: IS_ZH ? '网络配置' : 'Network', icon: 'network', rail: true,
+		id: 'netcfg', domain: 'network', label: IS_ZH ? '网络配置' : 'Network', icon: 'network',
 		routes: [
-			{ rel: 'network/network',  label: IS_ZH ? '接口与设备' : 'Interfaces', aliases: 'interface wan lan vlan 接口 设备' },
+			{ rel: 'network/network',  label: IS_ZH ? '接口与设备' : 'Interfaces', aliases: 'interface wan lan vlan usb tethering 网卡 共享上网 接口 设备' },
 			{ rel: 'network/dhcp',     label: IS_ZH ? 'DHCP 与 DNS' : 'DHCP & DNS', aliases: 'dhcp lease static dnsmasq 租约' },
 			{ rel: 'network/dns',      label: 'DNS', aliases: 'dns resolver' },
 			{ rel: 'network/firewall', label: IS_ZH ? '防火墙' : 'Firewall', aliases: 'firewall zone port forward nat 防火墙 端口转发' },
@@ -66,13 +67,13 @@ var MODULE_DEFS = [
 		]
 	},
 	{
-		id: 'openclash', domain: 'network', label: 'OpenClash', icon: 'services', rail: true,
+		id: 'openclash', domain: 'network', label: 'OpenClash', icon: 'services',
 		routes: [
 			{ relPrefix: 'services/openclash', aliases: 'openclash clash proxy rules 代理 节点' }
 		]
 	},
 	{
-		id: 'proxy', domain: 'network', label: IS_ZH ? '代理服务' : 'Proxy', icon: 'services', rail: true,
+		id: 'proxy', domain: 'network', label: IS_ZH ? '代理服务' : 'Proxy', icon: 'services',
 		routes: [
 			{ relPrefix: 'services/passwall',     aliases: 'passwall proxy' },
 			{ relPrefix: 'services/passwall2',    aliases: 'passwall2 proxy' },
@@ -91,21 +92,21 @@ var MODULE_DEFS = [
 			{ relPrefix: 'vpn',          aliases: 'vpn wireguard openvpn' }
 		]
 	},
-	{
-		id: 'services', domain: 'network', label: IS_ZH ? '扩展与服务' : 'Services & Apps', icon: 'addons', dynamicFallback: true,
-		routes: []
-	},
-
 	// Domain 3: System
 	{
-		id: 'sys', domain: 'system', label: IS_ZH ? '系统管理' : 'System', icon: 'system', rail: true,
+		id: 'store', domain: 'system', label: IS_ZH ? '扩展商店' : 'Extension Store', icon: 'store',
+		routes: [
+			{ rel: 'system/package-manager', label: IS_ZH ? '软件包' : 'Package Manager', aliases: '扩展商店 应用商店 插件 软件包 主题 store apps extensions luci-app apk opkg software packages' },
+			{ rel: 'system/opkg', label: IS_ZH ? '软件包' : 'Software', aliases: '扩展商店 应用商店 插件 软件包 store apps extensions opkg packages' }
+		]
+	},
+	{
+		id: 'sys', domain: 'system', label: IS_ZH ? '系统管理' : 'System', icon: 'system',
 		routes: [
 			{ rel: 'system/system',             label: IS_ZH ? '系统属性' : 'System',           aliases: 'hostname timezone ntp 主机名 时区' },
 			{ rel: 'system/admin',              label: IS_ZH ? '管理访问' : 'Administration',   aliases: 'password ssh dropbear 密码 管理' },
 			{ rel: 'system/startup',            label: IS_ZH ? '启动项' : 'Startup',            aliases: 'startup init rc.local 启动' },
 			{ rel: 'system/crontab',            label: IS_ZH ? '计划任务' : 'Scheduled Tasks',  aliases: 'cron crontab 定时' },
-			{ rel: 'system/package-manager',    label: IS_ZH ? '软件包' : 'Package Manager',    aliases: 'apk opkg software packages 软件包' },
-			{ rel: 'system/opkg',               label: IS_ZH ? '软件包' : 'Software',           aliases: 'opkg packages 软件包' },
 			{ rel: 'system/mounts',             label: IS_ZH ? '挂载点' : 'Mount Points',       aliases: 'mount disk storage 磁盘 挂载' },
 			{ rel: 'system/leds',               label: IS_ZH ? 'LED 指示灯' : 'LED Config',     aliases: 'leds 指示灯' },
 			{ rel: 'system/flash',              label: IS_ZH ? '备份与刷写' : 'Backup / Flash', aliases: 'flash backup sysupgrade 备份 刷机' },
@@ -113,9 +114,16 @@ var MODULE_DEFS = [
 			{ rel: 'system/reboot',             label: IS_ZH ? '重启' : 'Reboot',               aliases: 'reboot 重启' },
 			{ rel: 'services/ttyd',             label: IS_ZH ? '网页终端' : 'Terminal (ttyd)',  aliases: 'ttyd shell terminal 终端' }
 		]
+	},
+
+	// Run after all named modules to avoid duplicating System in Services.
+	{
+		id: 'services', domain: 'network', label: IS_ZH ? '扩展与服务' : 'Services & Apps', icon: 'addons', dynamicFallback: true,
+		routes: []
 	}
 ];
 
+// @menu end routes
 var OBS_TABLE_PAGES = {
 	'admin-status-overview': true,
 	'admin-status-processes': true,
@@ -124,27 +132,75 @@ var OBS_TABLE_PAGES = {
 	'admin-status-realtime-connections': true,
 	'admin-system-startup': true,
 	'admin-system-package-manager': true,
+	// @menu begin legacy-packages
 	'admin-system-opkg': true,
+	// @menu end legacy-packages
 	'admin-network-dhcp': true,
 	'admin-network-wireless': true
 };
 
 var ICONS = {
+	// @menu begin store-icon
+	store:    '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12l.7 8.3a1.4 1.4 0 0 1-1.4 1.5H3.7a1.4 1.4 0 0 1-1.4-1.5L3 6Z"/><path d="M6 7.5V5a3 3 0 0 1 6 0v2.5"/></svg>',
+	// @menu end store-icon
 	overview: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="2.2" width="5.6" height="5.6" rx="1.6"/><rect x="10.2" y="2.2" width="5.6" height="5.6" rx="1.6"/><rect x="2.2" y="10.2" width="5.6" height="5.6" rx="1.6"/><rect x="10.2" y="10.2" width="5.6" height="5.6" rx="1.6"/></svg>',
 	chart:    '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14.5h13"/><path d="M3.5 11.5l3-3.5 3 2.5 4.5-6"/></svg>',
+	// @menu slot radio-icons
 	network:  '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.5"/><path d="M2.8 9h12.4M9 2.5a10 10 0 0 1 0 13M9 2.5a10 10 0 0 0 0 13"/></svg>',
 	wifi:     '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7a9.5 9.5 0 0 1 13 0M5.2 9.8a5.8 5.8 0 0 1 7.6 0M7.7 12.6a2 2 0 0 1 2.6 0"/><circle cx="9" cy="14.7" r="0.9" fill="currentColor" stroke="none"/></svg>',
+	// @menu slot phone-icon
 	services: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.2L15 5.6v6.8L9 15.8 3 12.4V5.6L9 2.2z"/><path d="M9 9.2L15 5.6M9 9.2L3 5.6M9 9.2v6.6"/></svg>',
 	terminal: '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3.2" width="13.6" height="11.6" rx="2"/><path d="M5.5 7.2L8 9.2l-2.5 2M9.5 11.2h3"/></svg>',
 	system:   '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="2.6"/><path d="M9 2.5v1.7M9 13.8v1.7M2.5 9h1.7M13.8 9h1.7M4.4 4.4l1.2 1.2M12.4 12.4l1.2 1.2M13.6 4.4l-1.2 1.2M5.6 12.4l-1.2 1.2"/></svg>',
+	// @menu slot keys-icon
 	addons:   '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5v4M9 11.5v4M2.5 9h4M11.5 9h4"/><circle cx="9" cy="9" r="2.6"/></svg>',
+	// @menu slot messages-icon
 	more:     '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="4.5" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="13.5" cy="9" r="1.2" fill="currentColor" stroke="none"/></svg>'
 };
 
+// @menu begin rpc
 var callUciGet       = rpc.declare({ object: 'uci',               method: 'get',  params: ['config', 'section'], nobatch: true });
 var callNetIfaceDump = rpc.declare({ object: 'network.interface', method: 'dump', nobatch: true });
+// @menu end rpc
 
 var NAV_SCROLL_KEY = 'airwork.nav.scroll.v1';
+// On a phone, the selected tab already names the page. Keep the module in
+// the header when that tab is present, and the page name on standalone views.
+function breadcrumbLabel(current, moduleName, pageName) {
+	current.textContent = '';
+	if (!pageName || pageName === moduleName) {
+		current.textContent = moduleName;
+		return;
+	}
+	var hub = document.getElementById('aw-subhub');
+	var tab = hub && hub.querySelector('[aria-current="page"]');
+	var parent = document.createElement('span');
+	parent.className = 'aw-crumb-module';
+	if (tab && tab.textContent === pageName) parent.classList.add('has-tab');
+	var name = document.createElement('span');
+	name.textContent = moduleName;
+	var separator = document.createElement('span');
+	separator.textContent = ' · ';
+	parent.appendChild(name);
+	parent.appendChild(separator);
+	current.appendChild(parent);
+	var leaf = document.createElement('span');
+	leaf.textContent = pageName;
+	current.appendChild(leaf);
+}
+
+// Only scroll the tab strip, never the surrounding form or document.
+function revealSubpage(hub) {
+	if (!hub.clientWidth || hub.scrollWidth <= hub.clientWidth) return;
+	var active = hub.querySelector('[aria-current="page"]');
+	if (!active) return;
+	var strip = hub.getBoundingClientRect();
+	var tab = active.getBoundingClientRect();
+	if (tab.left < strip.left) hub.scrollLeft += tab.left - strip.left;
+	else if (tab.right > strip.right) hub.scrollLeft += tab.right - strip.right;
+}
+
+// @menu slot view-helpers
 
 return baseclass.extend({
 	__init__: function () {
@@ -153,6 +209,7 @@ return baseclass.extend({
 		this._menuGen = 0;
 		this._menuLoadQueue = Promise.resolve();
 		this._baseTitle = (document.title || '').replace(/^\(\d+\+?\)\s*/, '');
+		// @menu slot badge-state
 		this._navScrollRestoring = false;
 		this._navScrollReady = false;
 		this._navUserScrolled = {};
@@ -165,15 +222,19 @@ return baseclass.extend({
 		};
 		this.loadMenuSerialized(false);
 		this.initTelemetryPill();
+		// @menu slot badge-init
 	},
 
+	// @menu slot home-targets
 	/* Clear ALL clickable nav links & Ctrl+K entries during invalidation so dead links can never be clicked. */
 	clearStaleNavUI: function () {
+		// @menu begin nav-reset
 		this.cmdkItems = [];
-		['aw-sidebar-nav', 'aw-drawer-nav', 'aw-drawer-quick', 'aw-rail-nav', 'aw-subhub', 'aw-mobile-tabbar', 'tabmenu'].forEach(function (id) {
+		['aw-sidebar-nav', 'aw-drawer-nav', 'aw-drawer-quick', 'aw-subhub', 'aw-mobile-tabbar', 'tabmenu'].forEach(function (id) {
 			var el = document.getElementById(id);
 			if (el) el.innerHTML = '';
 		});
+		// @menu end nav-reset
 		var subhub = document.getElementById('aw-subhub');
 		if (subhub) subhub.style.display = 'none';
 		var tabmenu = document.getElementById('tabmenu');
@@ -264,7 +325,7 @@ return baseclass.extend({
 			if (!raw || typeof raw !== 'object') return {};
 			var out = {};
 			if (typeof raw.side === 'number' && isFinite(raw.side) && raw.side >= 0) out.side = Math.round(raw.side);
-			if (typeof raw.rail === 'number' && isFinite(raw.rail) && raw.rail >= 0) out.rail = Math.round(raw.rail);
+			// @menu slot read-scroll
 			return out;
 		} catch (e) {
 			return {};
@@ -274,18 +335,11 @@ return baseclass.extend({
 	saveNavScroll: function (partial) {
 		if (!partial || typeof partial !== 'object') return;
 		try {
-			var cur = this.readNavScroll();
-			var changed = false;
-			['side', 'rail'].forEach(function (k) {
-				if (typeof partial[k] === 'number' && isFinite(partial[k]) && partial[k] >= 0) {
-					var v = Math.round(partial[k]);
-					if (cur[k] !== v) {
-						cur[k] = v;
-						changed = true;
-					}
-				}
-			});
-			if (changed) sessionStorage.setItem(NAV_SCROLL_KEY, JSON.stringify(cur));
+			// @menu begin save-scroll
+			if (typeof partial.side !== 'number' || !isFinite(partial.side) || partial.side < 0) return;
+			var side = Math.round(partial.side);
+			if (side !== this.readNavScroll().side) sessionStorage.setItem(NAV_SCROLL_KEY, JSON.stringify({ side: side }));
+			// @menu end save-scroll
 		} catch (e) {}
 	},
 
@@ -300,10 +354,7 @@ return baseclass.extend({
 		if (this.hasNavContent(sideNav) && typeof sideNav.scrollTop === 'number') {
 			partial.side = sideNav.scrollTop;
 		}
-		var railNav = document.getElementById('aw-rail-nav');
-		if (this.hasNavContent(railNav) && typeof railNav.scrollTop === 'number') {
-			partial.rail = railNav.scrollTop;
-		}
+		// @menu slot capture-scroll
 		this.saveNavScroll(partial);
 	},
 
@@ -339,10 +390,11 @@ return baseclass.extend({
 		opts = opts || {};
 		var saved = this.readNavScroll();
 		var userScrolled = this._navUserScrolled || (this._navUserScrolled = {});
+		// @menu begin scroll-targets
 		var specs = [
-			{ id: 'aw-sidebar-nav', key: 'side', sel: '.aw-nav-item.is-active' },
-			{ id: 'aw-rail-nav',    key: 'rail', sel: '.aw-rail-btn.is-active' }
+			{ id: 'aw-sidebar-nav', key: 'side', sel: '.aw-nav-item.is-active' }
 		];
+		// @menu end scroll-targets
 		var prevRestoring = !!this._navScrollRestoring;
 		this._navScrollRestoring = true;
 		var restoredAny = false;
@@ -394,7 +446,7 @@ return baseclass.extend({
 			});
 		};
 		bindOne('aw-sidebar-nav', 'side');
-		bindOne('aw-rail-nav', 'rail');
+		// @menu slot bind-scroll
 		if (!this._navPagehideBound) {
 			this._navPagehideBound = true;
 			window.addEventListener('pagehide', function () {
@@ -416,14 +468,12 @@ return baseclass.extend({
 				if (nav && !nav.firstChild && cached.sideHtml) {
 					nav.innerHTML = cached.sideHtml;
 				}
-				var rail = document.getElementById('aw-rail-nav');
-				if (rail && !rail.firstChild && cached.railHtml) {
-					rail.innerHTML = cached.railHtml;
-				}
+				// @menu slot restore-rail
 			} finally {
 				this._navScrollRestoring = false;
 			}
 			this.restoreNavScroll({ ensureActive: false });
+			// @menu slot restore-badges
 		} catch (e) {}
 	},
 
@@ -444,10 +494,12 @@ return baseclass.extend({
 				});
 			}
 		}
-		['aw-mobile-open', 'aw-tablet-open', 'aw-mobile-more'].forEach(function (id) {
+		// @menu begin drawer-open
+		['aw-mobile-open', 'aw-mobile-more'].forEach(function (id) {
 			var b = document.getElementById(id);
 			if (b) b.setAttribute('aria-expanded', 'true');
 		});
+		// @menu end drawer-open
 	},
 
 	bindShellControls: function () {
@@ -458,10 +510,12 @@ return baseclass.extend({
 		var drawer = document.getElementById('aw-drawer');
 		var closeBtn = document.getElementById('aw-drawer-close');
 		var resetDrawerState = function () {
-			['aw-mobile-open', 'aw-tablet-open', 'aw-mobile-more'].forEach(function (id) {
+			// @menu begin drawer-close
+			['aw-mobile-open', 'aw-mobile-more'].forEach(function (id) {
 				var b = document.getElementById(id);
 				if (b) b.setAttribute('aria-expanded', 'false');
 			});
+			// @menu end drawer-close
 			var opener = self._drawerOpener;
 			self._drawerOpener = null;
 			if (opener && opener.isConnected && typeof opener.focus === 'function') {
@@ -475,10 +529,10 @@ return baseclass.extend({
 			}
 			resetDrawerState();
 		};
-		['aw-mobile-open', 'aw-tablet-open'].forEach(function (id) {
-			var btn = document.getElementById(id);
-			if (btn) btn.addEventListener('click', function () { self.openNavDrawer(btn); });
-		});
+		// @menu begin drawer-bind
+		var mobileOpen = document.getElementById('aw-mobile-open');
+		if (mobileOpen) mobileOpen.addEventListener('click', function () { self.openNavDrawer(mobileOpen); });
+		// @menu end drawer-bind
 		if (drawer) {
 			if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
 			var drawerDownOut = false;
@@ -496,8 +550,9 @@ return baseclass.extend({
 
 		// Soft keyboard avoidance for mobile bottom tabbar (excludes non-text inputs + visualViewport recovery)
 		var NON_TEXT_TYPES = { checkbox: 1, radio: 1, button: 1, submit: 1, reset: 1, range: 1, color: 1, file: 1, hidden: 1 };
+		var entryHeight = 0, entryWidth = 0;
 		var isTextEntry = function (el) {
-			if (!el || !el.tagName) return false;
+			if (!el || !el.tagName || el.readOnly || el.disabled) return false;
 			if (el.isContentEditable) return true;
 			var tag = el.tagName.toUpperCase();
 			if (tag === 'TEXTAREA') return true;
@@ -510,26 +565,32 @@ return baseclass.extend({
 		document.addEventListener('focusin', function (ev) {
 			if (window.innerWidth >= 768) return;
 			if (isTextEntry(ev.target)) {
+				if (entryWidth !== window.innerWidth) entryHeight = 0;
+				entryWidth = window.innerWidth;
+				entryHeight = Math.max(entryHeight, window.innerHeight);
 				document.body.classList.add('aw-kbd-open');
 			}
 		});
 		document.addEventListener('focusout', function () {
 			window.setTimeout(function () {
 				if (!isTextEntry(document.activeElement)) {
+					entryHeight = 0;
 					document.body.classList.remove('aw-kbd-open');
 				}
 			}, 80);
 		});
-		if (window.visualViewport && window.visualViewport.addEventListener) {
-			window.visualViewport.addEventListener('resize', function () {
-				if (window.innerWidth >= 768 || window.visualViewport.height >= window.innerHeight * 0.85) {
-					document.body.classList.remove('aw-kbd-open');
-				}
-			});
+		// Keyboard animations emit several resize events. Some browsers also
+		// shrink innerHeight, so compare with the height before editing began.
+		function syncKeyboard() {
+			if (entryWidth !== window.innerWidth) entryHeight = 0;
+			var height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+			var editing = window.innerWidth < 768 && isTextEntry(document.activeElement);
+			document.body.classList.toggle('aw-kbd-open',
+				editing && height < Math.max(entryHeight, window.innerHeight) * 0.85);
 		}
-		window.addEventListener('resize', function () {
-			if (window.innerWidth >= 768) document.body.classList.remove('aw-kbd-open');
-		});
+		if (window.visualViewport && window.visualViewport.addEventListener)
+			window.visualViewport.addEventListener('resize', syncKeyboard);
+		window.addEventListener('resize', syncKeyboard);
 
 		// Command palette (Ctrl+K / Cmd+K)
 		var isMac = /Mac|iP(ad|hone|od)/.test(navigator.platform || '');
@@ -580,6 +641,7 @@ return baseclass.extend({
 				self.renderCmdkResults(cmdkInp.value);
 			});
 			cmdkInp.addEventListener('keydown', function (ev) {
+				// @menu slot keyboard-input
 				if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
 					ev.preventDefault();
 					self.moveCmdkSelection(ev.key === 'ArrowDown' ? 1 : -1);
@@ -632,6 +694,7 @@ return baseclass.extend({
 			var sub = self.getOwnChildren(sec);
 			if (sub.length === 0) {
 				var rel1 = sec.name;
+				// @menu slot hidden-sections
 				var item1 = {
 					rel: rel1,
 					section: sec.name,
@@ -647,6 +710,7 @@ return baseclass.extend({
 			sub.forEach(function (child) {
 				if (!child || !child.name) return;
 				var rel2 = sec.name + '/' + child.name;
+				// @menu slot hidden-routes
 				var grand = self.getOwnChildren(child);
 				// Flatten status/logs/{syslog,dmesg} and services/openclash/* into first-class sub-hub links
 				if ((rel2 === 'status/logs' || rel2 === 'services/openclash') && grand.length > 0) {
@@ -703,7 +767,9 @@ return baseclass.extend({
 			}
 			if (isAct) activeMode = child;
 		});
+		// @menu begin mode-switch
 		if (modeUl && modeUl.children.length > 1) modeUl.style.display = '';
+		// @menu end mode-switch
 
 		var curSegs = (L.env.dispatchpath || []).slice(1);
 		var curPath2 = curSegs.slice(0, 2).join('/');
@@ -737,10 +803,12 @@ return baseclass.extend({
 	renderV3Shell: function (rootNode, curSegs, curPath2, curPath3) {
 		var self = this;
 		var live = this.indexLiveRoutes(rootNode);
+		// @menu begin module-state
 		var hasKeysAddon = false;
 		var claimed = {};
 		var domainLabelByKey = {};
 		DOMAIN_DEFS.forEach(function (d) { domainLabelByKey[d.key] = d.label; });
+		// @menu end module-state
 
 		var modules = [];
 		var activeModule = null;
@@ -784,6 +852,7 @@ return baseclass.extend({
 				var liveItem = live.map[rdef.rel];
 				if (!liveItem) return;
 				claimed[rdef.rel] = true;
+				// @menu begin shortcut-visibility
 				if (false && rdef.hideWhenKeysInstalled && hasKeysAddon) {
 					// Still searchable in Ctrl+K as advanced route without polluting main nav
 					cmdk.push({
@@ -794,6 +863,7 @@ return baseclass.extend({
 					});
 					return;
 				}
+				// @menu end shortcut-visibility
 				var isAct = (curPath3 === rdef.rel) || (curPath2 === rdef.rel) || (curSegs[0] === rdef.rel);
 				var entry = {
 					rel: rdef.rel,
@@ -851,7 +921,7 @@ return baseclass.extend({
 				domain: mdef.domain,
 				label: mdef.label,
 				icon: mdef.icon,
-				rail: !!mdef.rail,
+				// @menu slot module-options
 				standalone: !!mdef.standalone,
 				href: items[0].href,
 				items: items,
@@ -864,12 +934,14 @@ return baseclass.extend({
 			}
 		});
 
+		// @menu begin palette-actions
 		// Add theme actions to Command Palette
 		cmdk.push(
 			{ title: IS_ZH ? '切换主题：浅色模式（默认）' : 'Theme: Light (Default)', groupLabel: IS_ZH ? '外观' : 'Appearance', theme: 'light', keywords: 'theme light 浅色 白天' },
 			{ title: IS_ZH ? '切换主题：暗夜模式' : 'Theme: Dark', groupLabel: IS_ZH ? '外观' : 'Appearance', theme: 'dark', keywords: 'theme dark 暗色 深色' },
 			{ title: IS_ZH ? '切换主题：跟随系统' : 'Theme: Follow System', groupLabel: IS_ZH ? '外观' : 'Appearance', theme: 'system', keywords: 'theme system auto 自动' }
 		);
+		// @menu end palette-actions
 		this.cmdkItems = cmdk;
 
 		// 1. Render Left Sidebar & Drawer (12 modules in 4 domains)
@@ -895,6 +967,9 @@ return baseclass.extend({
 					a.href = m.href;
 					a.setAttribute('data-mod', m.id);
 					a.setAttribute('title', m.label);
+					// @menu begin compact-label
+					a.setAttribute('aria-label', m.label);
+					// @menu end compact-label
 					if (m.active) a.setAttribute('aria-current', 'page');
 
 					var ic = document.createElement('span');
@@ -920,16 +995,14 @@ return baseclass.extend({
 
 		var sideNav = document.getElementById('aw-sidebar-nav');
 		var drawNav = document.getElementById('aw-drawer-nav');
-		var railNav = document.getElementById('aw-rail-nav');
+		// @menu slot rail-target
 		var userScrolled = this._navUserScrolled || (this._navUserScrolled = {});
 		if (this._navScrollReady) {
 			var liveSnap = {};
 			if (userScrolled.side && sideNav && sideNav.children && sideNav.children.length > 0 && typeof sideNav.scrollTop === 'number') {
 				liveSnap.side = sideNav.scrollTop;
 			}
-			if (userScrolled.rail && railNav && railNav.children && railNav.children.length > 0 && typeof railNav.scrollTop === 'number') {
-				liveSnap.rail = railNav.scrollTop;
-			}
+			// @menu slot rail-position
 			this.saveNavScroll(liveSnap);
 		}
 
@@ -938,39 +1011,30 @@ return baseclass.extend({
 			buildSidebar(sideNav);
 			buildSidebar(drawNav);
 
-			// Mobile drawer top quick chips (adaptively pick up to 3 live modules)
+			// @menu begin quick-navigation
+			var quickRoutes = [
+				['network/diagnostics', IS_ZH ? '网络测试' : 'Test'],
+				['services/openclash/config-subscribe', IS_ZH ? '配置订阅' : 'Feeds'],
+				['status/realtime', IS_ZH ? '实时图表' : 'Charts'],
+				['network/dhcp', 'DHCP'],
+				['system/system', IS_ZH ? '系统设置' : 'System']
+			];
+			// @menu end quick-navigation
 			var drawerQuick = document.getElementById('aw-drawer-quick');
 			if (drawerQuick) {
 				drawerQuick.innerHTML = '';
-				var qCount = 0;
-				['monitor', 'wifi', 'openclash', 'proxy', 'netcfg', 'sys'].forEach(function (mid) {
-					if (qCount >= 3) return;
-					var mod = modules.find(function (m) { return m.id === mid; });
+				quickRoutes.forEach(function (spec) {
+					if (drawerQuick.children.length >= 3) return;
+					var mod = modules.find(function (m) {
+						return m.items.some(function (item) { return item.rel === spec[0]; });
+					});
 					if (!mod) return;
 					var qa = document.createElement('a');
 					qa.className = 'aw-btn aw-btn--sm aw-btn--accent-soft';
-					qa.href = mod.href;
-					qa.setAttribute('data-mod', mid);
-					qa.textContent = mod.label;
+					qa.href = live.map[spec[0]].href;
+					qa.setAttribute('data-mod', mod.id);
+					qa.textContent = spec[1];
 					drawerQuick.appendChild(qa);
-					qCount++;
-				});
-				drawerQuick.style.display = qCount ? '' : 'none';
-			}
-
-			// 2. Render Left Icon Rail (>=1536px & 768-1023px)
-			if (railNav) {
-				railNav.innerHTML = '';
-				modules.filter(function (m) { return m.rail; }).forEach(function (m) {
-					var a = document.createElement('a');
-					a.className = 'aw-rail-btn' + (m.active ? ' is-active' : '');
-					a.href = m.href;
-					a.setAttribute('data-mod', m.id);
-					a.title = m.label;
-					a.setAttribute('aria-label', m.label);
-					if (m.active) a.setAttribute('aria-current', 'page');
-					a.innerHTML = ICONS[m.icon] || ICONS.system;
-					railNav.appendChild(a);
 				});
 			}
 		} finally {
@@ -983,6 +1047,7 @@ return baseclass.extend({
 			});
 		}
 
+		// @menu begin subpages
 		// 3. Render L2 Sub-Hub Bar (.aw-subhub) — hide on standalone or single-leaf module!
 		var subhub = document.getElementById('aw-subhub');
 		if (subhub) {
@@ -992,10 +1057,15 @@ return baseclass.extend({
 				subhub.classList.toggle('has-overflow-left', canLeft);
 				subhub.classList.toggle('has-overflow-right', canRight);
 			};
+			var fitSubhub = function () {
+				revealSubpage(subhub);
+				syncSubhubOverflow();
+			};
 			if (!subhub.dataset.awOverflowBound) {
 				subhub.dataset.awOverflowBound = '1';
 				subhub.addEventListener('scroll', syncSubhubOverflow, { passive: true });
-				window.addEventListener('resize', syncSubhubOverflow);
+				if (typeof window.ResizeObserver === 'function') new window.ResizeObserver(fitSubhub).observe(subhub);
+				else window.addEventListener('resize', fitSubhub);
 			}
 			if (activeModule && !activeModule.standalone && activeModule.items.length > 1) {
 				subhub.innerHTML = '';
@@ -1010,9 +1080,9 @@ return baseclass.extend({
 				});
 				subhub.style.display = 'flex';
 				if (typeof window.requestAnimationFrame === 'function') {
-					window.requestAnimationFrame(syncSubhubOverflow);
+					window.requestAnimationFrame(fitSubhub);
 				} else {
-					syncSubhubOverflow();
+					fitSubhub();
 				}
 			} else {
 				subhub.innerHTML = '';
@@ -1020,80 +1090,59 @@ return baseclass.extend({
 				subhub.classList.remove('has-overflow-left', 'has-overflow-right');
 			}
 		}
+		// @menu end subpages
 
-		// 4. Render Mobile Adaptive 5-Item Floating Bottom Tabbar
+		// @menu begin mobile-tabs
+		var mobileTabs = [
+			['overview', IS_ZH ? '总览' : 'Home'], ['wifi', 'Wi-Fi'],
+			['netcfg', IS_ZH ? '网络' : 'Network'],
+			['openclash', IS_ZH ? '代理' : 'Proxy'], ['proxy', IS_ZH ? '代理' : 'Proxy'],
+			['monitor', IS_ZH ? '监控' : 'Status'], ['vpn', 'VPN'],
+			['services', IS_ZH ? '服务' : 'Apps'], ['sys', IS_ZH ? '系统' : 'System'],
+			['store', IS_ZH ? '商店' : 'Store']
+		];
+		var moreLabel = IS_ZH ? '更多' : 'More';
+		// @menu end mobile-tabs
+		// Only promote destinations present in the current user's live menu.
 		var mtab = document.getElementById('aw-mobile-tabbar');
 		if (mtab) {
 			mtab.innerHTML = '';
-			var byId = {};
-			modules.forEach(function (m) { byId[m.id] = m; });
-			var curPath = String((window.location && window.location.pathname) || '').replace(/\/+$/, '');
-			var sameHref = function (href) {
-				var p = String(href || '').replace(/[?#].*$/, '').replace(/\/+$/, '');
-				return !!p && p === curPath;
-			};
-			var isDefaultChildActive = function (mod) {
-				if (!mod || !activeModule || activeModule.id !== mod.id) return false;
-				if (!mod.items || mod.items.length <= 1) return true;
-				return !!(mod.items[0] && mod.items[0].active);
-			};
-			var pickDistinct = function (ids, used) {
-				for (var i = 0; i < ids.length; i++) {
-					var m = byId[ids[i]];
-					if (m && m.href && !used[m.id]) {
-						used[m.id] = true;
-						return m;
-					}
-				}
-				return null;
-			};
-			var usedMods = {};
-			var tab1 = pickDistinct(['overview'], usedMods);
-			var tab2 = pickDistinct(['monitor', 'wifi'], usedMods);
-			var tab3 = pickDistinct(['netcfg', 'wifi', 'vpn'], usedMods);
-			var tab4 = pickDistinct(['openclash', 'proxy', 'services', 'sys', 'vpn'], usedMods);
-			var makeSlot = function (mod, fallbackLabel, iconOverride, groupIds) {
-				if (!mod) return null;
-				var act = !!(activeModule && (groupIds ? groupIds.indexOf(activeModule.id) >= 0 : activeModule.id === mod.id));
-				return {
-					label: fallbackLabel || mod.label,
-					icon: iconOverride || mod.icon || 'system',
-					href: mod.href,
-					active: act,
-					current: sameHref(mod.href) || isDefaultChildActive(mod)
-				};
-			};
-			var slots = [
-				makeSlot(tab1, IS_ZH ? '总览' : 'Overview', 'overview', ['overview']),
-				makeSlot(tab2, (tab2 && tab2.id === 'wifi') ? (IS_ZH ? '无线' : 'Wi-Fi') : (IS_ZH ? '监控' : 'Status'), tab2 ? tab2.icon : 'chart'),
-				makeSlot(tab3, IS_ZH ? '网络' : 'Network', tab3 && tab3.id === 'wifi' ? 'wifi' : 'network', tab3 && tab3.id === 'netcfg' ? ['netcfg'] : null),
-				makeSlot(tab4, (tab4 && (tab4.id === 'openclash' || tab4.id === 'proxy')) ? (IS_ZH ? '代理' : 'Proxy') : (tab4 && tab4.id === 'sys' ? (IS_ZH ? '系统' : 'System') : (IS_ZH ? '服务' : 'Apps')), tab4 ? tab4.icon : 'services')
-			].filter(Boolean);
-			modules.forEach(function (m) {
-				if (slots.length >= 4 || usedMods[m.id]) return;
-				usedMods[m.id] = true;
-				slots.push(makeSlot(m, m.label, m.icon));
-			});
-			slots.forEach(function (s) {
+			var used = new Set();
+			var onBar = false;
+			mobileTabs.forEach(function (spec) {
+				if (mtab.children.length >= 4 || used.has(spec[1])) return;
+				var mod = modules.find(function (m) { return m.id === spec[0]; });
+				if (!mod || !mod.href || used.has(mod.href)) return;
+				if (spec[2] && mod.items[0].rel !== spec[2]) return;
+				used.add(mod.href);
+				used.add(spec[1]);
 				var a = document.createElement('a');
-				a.className = 'aw-mtab' + (s.active ? ' is-active' : '');
-				a.href = s.href;
-				if (s.current) a.setAttribute('aria-current', 'page');
-				a.innerHTML = (ICONS[s.icon] || ICONS.system) + '<span>' + s.label + '</span>';
+				a.className = 'aw-mtab' + (mod.active ? ' is-active' : '');
+				a.href = mod.href;
+				a.setAttribute('data-mod', mod.id);
+				if (mod.active) {
+					onBar = true;
+					a.setAttribute('aria-current', mod.items[0].active ? 'page' : 'location');
+				}
+				a.innerHTML = ICONS[mod.icon] || ICONS.system;
+				var label = document.createElement('span');
+				label.textContent = spec[1];
+				a.appendChild(label);
 				mtab.appendChild(a);
 			});
 			var drawerEl = document.getElementById('aw-drawer');
 			var moreBtn = document.createElement('button');
 			moreBtn.type = 'button';
 			moreBtn.id = 'aw-mobile-more';
-			moreBtn.className = 'aw-mtab';
+			moreBtn.className = 'aw-mtab' + (activeModule && !onBar ? ' is-active' : '');
 			moreBtn.setAttribute('aria-controls', 'aw-drawer');
 			moreBtn.setAttribute('aria-expanded', (drawerEl && drawerEl.open) ? 'true' : 'false');
-			moreBtn.innerHTML = ICONS.more + '<span>' + (IS_ZH ? '更多' : 'More') + '</span>';
+			moreBtn.innerHTML = ICONS.more + '<span>' + moreLabel + '</span>';
 			moreBtn.addEventListener('click', function () { self.openNavDrawer(moreBtn); });
 			mtab.appendChild(moreBtn);
 		}
 
+		// @menu begin page-title
 		// 5. Update Top-Bar Breadcrumb (域 › 模块 › 子页) & Accessible <h1> Page Landmark
 		var curLabel = activeModule
 			? ((activeItem && activeItem.label !== activeModule.label)
@@ -1113,11 +1162,12 @@ return baseclass.extend({
 			sep1.textContent = '›';
 			var s2 = document.createElement('span');
 			s2.className = 'aw-crumb-cur';
-			s2.textContent = curLabel;
+			breadcrumbLabel(s2, activeModule.label, activeItem && activeItem.label);
 			bc.appendChild(s1);
 			bc.appendChild(sep1);
 			bc.appendChild(s2);
 		}
+		// @menu end page-title
 
 		// Always overwrite cache with fresh live tree HTML & verified stamp so hot-plug/unplug is reflected
 		try {
@@ -1125,10 +1175,12 @@ return baseclass.extend({
 			sessionStorage.setItem('airwork.menu.stamp', stampNow);
 			sessionStorage.setItem('airwork.nav.v1', JSON.stringify({
 				stamp: stampNow,
-				sideHtml: sideNav ? sideNav.innerHTML : '',
-				railHtml: railNav ? railNav.innerHTML : ''
+				// @menu begin cache-fields
+				sideHtml: sideNav ? sideNav.innerHTML : ''
+				// @menu end cache-fields
 			}));
 		} catch (e) {}
+		// @menu slot refresh-badges
 	},
 
 	renderTabMenu: function (tree, url, level) {
@@ -1151,6 +1203,76 @@ return baseclass.extend({
 		if (activeNode) this.renderTabMenu(activeNode, url + '/' + activeNode.name, (level || 0) + 1);
 	},
 
+	// @menu begin package-filters
+	// Reuse LuCI's search event so paging, updates and installation stay native.
+	initStoreFilters: function (view) {
+		var input = view.querySelector('input[name="filter"]');
+		var panel = input && input.closest('.cbi-section');
+		if (!panel || panel.querySelector('.aw-store-filters')) return;
+		var group = document.createElement('div');
+		group.className = 'aw-store-filters';
+		group.setAttribute('role', 'group');
+		group.setAttribute('aria-label', IS_ZH ? '软件包分类' : 'Package categories');
+		var sync = function () {
+			for (var i = 0; i < group.children.length; i++) {
+				var btn = group.children[i];
+				btn.setAttribute('aria-pressed', String(input.value === btn.value));
+			}
+		};
+		// Translations can mention the app name in their description. Hide them
+		// in app/theme listings and restore the user's setting on exit.
+		var previousLanguage = null;
+		var syncLanguage = function () {
+			var active = panel.querySelector('input[name="filter_i18n"]:checked');
+			if (!active) return;
+			var hide = /^(luci-app-|luci-theme-)/.test(input.value);
+			if (hide && previousLanguage === null) previousLanguage = active;
+			var target = hide ? panel.querySelector('input[name="filter_i18n"][value="none"]') : previousLanguage;
+			if (!hide) previousLanguage = null;
+			if (input.value === 'luci-i18n-' && (target || active).value === 'none')
+				target = panel.querySelector('input[name="filter_i18n"][value="lang"]');
+			if (target) target.checked = true;
+		};
+		var filter = function (value) {
+			input.value = value;
+			syncLanguage();
+			input.dispatchEvent(new Event('input', { bubbles: true }));
+		};
+		[
+			['luci-app-', IS_ZH ? 'LuCI 扩展' : 'LuCI apps'],
+			['luci-theme-', IS_ZH ? '主题' : 'Themes'],
+			['luci-i18n-', IS_ZH ? '语言包' : 'Translations'],
+			['', IS_ZH ? '全部软件包' : 'All packages']
+		].forEach(function (option) {
+			var button = document.createElement('button');
+			button.type = 'button';
+			button.value = option[0];
+			button.textContent = option[1];
+			button.addEventListener('click', function () { filter(button.value); });
+			group.appendChild(button);
+		});
+		panel.insertBefore(group, panel.firstChild);
+		input.addEventListener('input', function () {
+			if (previousLanguage && !/^(luci-app-|luci-theme-)/.test(input.value)) syncLanguage();
+			sync();
+		});
+		panel.addEventListener('change', function (ev) {
+			if (ev.target.name === 'filter_i18n') previousLanguage = null;
+		});
+		// LuCI clears the filter without emitting input on both reset controls.
+		view.addEventListener('click', function (ev) {
+			if (!ev.target.closest('.control-group button, #packages .placeholder a')) return;
+			if (!input.value && previousLanguage) {
+				syncLanguage();
+				input.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+			sync();
+		});
+		if (!input.value && !new URLSearchParams(window.location.search).has('query')) filter('luci-app-');
+		else sync();
+	},
+
+	// @menu end package-filters
 	dockTabMenus: function () {
 		var page = document.body.getAttribute('data-page') || '';
 		var view = document.getElementById('view');
@@ -1159,6 +1281,7 @@ return baseclass.extend({
 		// Case A: Dock L3 #tabmenu inside the top of the primary white card
 		// (realtime/* already sits inside .aw-workspace white card; openclash/* uses L2 .aw-subhub)
 		var tm = document.getElementById('tabmenu');
+		// @menu slot firewall
 		if (tm && tm.children.length > 0
 			&& page.indexOf('admin-status-realtime') !== 0
 			&& page.indexOf('admin-services-openclash') !== 0) {
@@ -1228,8 +1351,10 @@ return baseclass.extend({
 			}
 		}
 
+		// @menu begin packages
 		// Case B: Dock package-manager ul.cbi-tabmenu.mode inside top of package table card
 		if (page === 'admin-system-package-manager') {
+			this.initStoreFilters(view);
 			var uls = view.querySelectorAll('ul.cbi-tabmenu');
 			for (var u = 0; u < uls.length; u++) {
 				var modeUl = uls[u];
@@ -1243,10 +1368,12 @@ return baseclass.extend({
 				break;
 			}
 		}
+		// @menu end packages
 	},
 
 	/* Scheme A1: Merge Realtime chart-type tabs (#tabmenu) and interface/radio tabmenu
 	 * into one crisp header row (left segmented tabs + right compact <select>). */
+	// @menu begin realtime
 	enhanceRealtimeHeader: function () {
 		var page = document.body.getAttribute('data-page') || '';
 		if (page.indexOf('admin-status-realtime') !== 0) return;
@@ -1355,6 +1482,7 @@ return baseclass.extend({
 			window.AirworkUI.hoverSelect(sel, { overlay: true, wrapClass: 'aw-hsel--rt' });
 		}
 	},
+	// @menu end realtime
 
 	dedupSectionHeadings: function () {
 		var view = document.getElementById('view');
@@ -1809,7 +1937,10 @@ return baseclass.extend({
 		syncFromRaw();
 	},
 
-	/* Unify native .cbi-page-actions and OpenClash form Commit/Apply footers into parent card bottom (zero detached bars) */
+	// @menu begin action-policy
+	/* Keep page-wide save controls in the full form's sticky containing block.
+	 * Only local actions belong in the last section card. */
+	// @menu end action-policy
 	dockPageActions: function () {
 		if (typeof document === 'undefined' || !document.getElementById || !document.querySelectorAll) return;
 		var page = (document.body && document.body.getAttribute) ? (document.body.getAttribute('data-page') || '') : '';
@@ -1852,6 +1983,9 @@ return baseclass.extend({
 			for (var i = 0; i < viewKids.length; i++) {
 				var pa = viewKids[i];
 				if (!hasCls(pa, 'cbi-page-actions')) continue;
+				// @menu begin sticky-form
+				if (pa.querySelector('.cbi-button-save, .cbi-button-apply')) continue;
+				// @menu end sticky-form
 				if (pa.dataset && pa.dataset.awDocked === '1') continue;
 				var prev = prevVisibleEl(pa);
 				if (!prev) continue;
@@ -1912,6 +2046,9 @@ return baseclass.extend({
 				var ocAct = tblSections[j];
 				if (!ocAct || (ocAct.dataset && ocAct.dataset.awDocked === '1')) continue;
 				if (!ocAct.querySelector('input[id$=".Commit"], input[id$=".Apply"]')) continue;
+				// @menu begin sticky-proxy
+				if (hasCls(ocAct.parentNode, 'cbi-map')) continue;
+				// @menu end sticky-proxy
 				var ocForm = ancestorForm(ocAct);
 				if (!ocForm) continue;
 				var scan = ocAct;
@@ -1982,6 +2119,7 @@ return baseclass.extend({
 			return l && l !== 'None' && l !== '无';
 		});
 		if (!lines.length) return '未配置订阅链接';
+		// @menu begin subscription-address
 		var u = lines[0];
 		var masked = '';
 		var m = u.match(/^([a-z][a-z0-9+.-]*:\/\/)([^\/?#\s]+)(.*)$/i);
@@ -2003,6 +2141,7 @@ return baseclass.extend({
 		}
 		if (lines.length > 1) masked += ' (+' + (lines.length - 1) + ' 条)';
 		return masked;
+		// @menu end subscription-address
 	},
 
 	openSubscribeEditModal: function (editUrl, aliasTitle) {
@@ -2063,9 +2202,11 @@ return baseclass.extend({
 							}, true);
 						})(backBtns[bi]);
 					}
+					// @menu begin dialog-sizing
 					var scH = (fdoc.documentElement && fdoc.documentElement.scrollHeight) ? fdoc.documentElement.scrollHeight : 460;
 					var maxH = Math.round((window.innerHeight || 860) * 0.76);
 					frame.style.height = Math.min(Math.max(scH + 16, 400), Math.max(400, maxH)) + 'px';
+					// @menu end dialog-sizing
 				}
 			} catch (e) {}
 		});
@@ -2083,6 +2224,7 @@ return baseclass.extend({
 			var ta = td.querySelector ? td.querySelector('textarea') : null;
 			if (!ta) continue;
 			if (ta.classList) ta.classList.add('aw-oc-sub-raw');
+			// @menu begin mask-source
 			if (td.querySelector('.aw-oc-sub-mask')) {
 				var existPill = td.querySelector('.aw-oc-sub-pill');
 				var nextMask = self.formatSubUrlMask(ta.value);
@@ -2091,6 +2233,7 @@ return baseclass.extend({
 			}
 			var maskWrap = document.createElement('div');
 			maskWrap.className = 'aw-oc-sub-mask';
+			// @menu end mask-source
 			var pill = document.createElement('span');
 			pill.className = 'aw-oc-sub-pill';
 			pill.textContent = self.formatSubUrlMask(ta.value);
@@ -2103,12 +2246,14 @@ return baseclass.extend({
 			eyeBtn.setAttribute('title', '显示 / 隐藏订阅链接');
 			eyeBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
 			(function (cell, textareaEl, pillEl, btnEl) {
+				// @menu begin mask-toggle
 				btnEl.addEventListener('click', function (ev) {
 					ev.preventDefault();
 					ev.stopPropagation();
 					var show = !cell.classList.contains('is-revealed');
 					cell.classList.toggle('is-revealed', show);
 					btnEl.setAttribute('aria-pressed', show ? 'true' : 'false');
+				// @menu end mask-toggle
 					pillEl.textContent = self.formatSubUrlMask(textareaEl.value);
 				});
 				textareaEl.addEventListener('input', function () {
@@ -2295,7 +2440,9 @@ return baseclass.extend({
 						break;
 					}
 				}
+				// @menu begin table-alignment
 				var isLeftText = (txt === '命令' || txt === 'Command' || txt === '匹配规则' || txt === 'Match' || txt.indexOf('源区域') === 0 || hasRichMultiLine);
+				// @menu end table-alignment
 				var clsAlign = (isActions && txt === '') ? 'right' : (isLeftText ? 'left' : 'center');
 				if (th.classList) {
 					th.classList.remove('left', 'center', 'right');
@@ -2687,6 +2834,7 @@ return baseclass.extend({
 			}
 			var subhub = document.getElementById('aw-subhub');
 			var activeLabel = '服务状态';
+			// @menu begin service-title
 			if (subhub) {
 				var links = subhub.querySelectorAll ? subhub.querySelectorAll('.aw-subhub-link[data-ts-tab]') : [];
 				for (var i = 0; i < links.length; i++) {
@@ -2704,6 +2852,7 @@ return baseclass.extend({
 			if (crumbCur) crumbCur.textContent = 'Tailscale · ' + activeLabel;
 			var ph = document.getElementById('aw-page-heading');
 			if (ph) ph.textContent = 'Tailscale · ' + activeLabel;
+			// @menu end service-title
 
 			if (key === 'general' || key === 'account') {
 				var settingsNode = document.getElementById('cbi-tailscale-settings');
@@ -2804,7 +2953,9 @@ return baseclass.extend({
 				if (!/nat|masq|redir/.test(n)) return 'forward';
 			}
 			if (/nat|masq|redir|prerouting|postrouting|tproxy|proxy|openclash|bypass|dns/.test(n) || /type nat|hook:\s*(prerouting|postrouting)/.test(h)) return 'nat';
+			// @menu begin firewall-category
 			if (/mangle|raw|helper|synflood|reject|drop|accept|trace|mark|qos|flow/.test(n)) return 'helper';
+			// @menu end firewall-category
 			return 'other';
 		};
 		var GROUP_META = {
@@ -3221,10 +3372,12 @@ return baseclass.extend({
 		syncView();
 	},
 
+	// @menu slot disclosures
 	/* Targeted enhancements for native OpenWrt 25.12.6 log buttons, log toolbars & observational long tables */
 	enhancePageWidgets: function () {
 		var self = this;
 		var page = document.body.getAttribute('data-page') || '';
+		// @menu slot init-disclosures
 
 		var enhanceLogWorkbench = function () {
 			var box = document.getElementById('content_syslog');
@@ -3398,6 +3551,23 @@ return baseclass.extend({
 			}
 		};
 
+		// @menu begin table-scroll
+		// LuCI rebuilds the leases and Wi-Fi tables on every poll. Keep the
+		// user's position when a new table replaces the old scroll region.
+		var scrollPositions = Object.create(null);
+		var rememberScroll = function (tbl, wrap) {
+			var key = tbl.id || (page === 'admin-status-overview' && tbl.className);
+			if (!key) return;
+			var saved = scrollPositions[key];
+			if (saved) {
+				wrap.scrollLeft = saved.left;
+				wrap.scrollTop = saved.top;
+			}
+			wrap.addEventListener('scroll', function () {
+				if (wrap.isConnected) scrollPositions[key] = { left: wrap.scrollLeft, top: wrap.scrollTop };
+			}, { passive: true });
+		};
+		// @menu end table-scroll
 		var wrapObsTables = function () {
 			if (!OBS_TABLE_PAGES[page]) return;
 			var root = document.getElementById('maincontent');
@@ -3429,9 +3599,13 @@ return baseclass.extend({
 				wrap.setAttribute('aria-label', labelText ? (labelText + '（可横向滚动）') : '可横向滚动数据表');
 				tbl.parentNode.insertBefore(wrap, tbl);
 				wrap.appendChild(tbl);
+				// @menu begin track-table
+				rememberScroll(tbl, wrap);
+				// @menu end track-table
 			}
 		};
 
+		// @menu slot text-lists
 		var runAll = function () {
 			enhanceLogWorkbench();
 			wireSyslogButtons();
@@ -3446,6 +3620,7 @@ return baseclass.extend({
 			self.enhanceOpenClashTables();
 			self.enhanceDataTables();
 			self.enhanceTailscalePage();
+			// @menu slot init-text-lists
 			if (typeof window !== 'undefined' && window.AirworkUI && typeof window.AirworkUI.enhanceDropdowns === 'function') {
 				window.AirworkUI.enhanceDropdowns(document);
 			}
@@ -3463,7 +3638,9 @@ return baseclass.extend({
 				if (window.AirworkUI && typeof window.AirworkUI.enhanceDropdowns === 'function') {
 					for (var bi = 0; bi < batch.length; bi++) {
 						var node = batch[bi];
+						// @menu begin dropdown-widgets
 						if (node && node.isConnected !== false) window.AirworkUI.enhanceDropdowns(node);
+						// @menu end dropdown-widgets
 					}
 				}
 				if (dockPending && !inDockRun) {
@@ -3471,6 +3648,7 @@ return baseclass.extend({
 					inDockRun = true;
 					try {
 						self.dockTabMenus();
+						// @menu slot redock-widgets
 						self.dockPageActions();
 						if (ddObs && typeof ddObs.takeRecords === 'function') ddObs.takeRecords();
 					} finally {
@@ -3486,8 +3664,10 @@ return baseclass.extend({
 				}
 				var tag = n.tagName;
 				if (tag === 'SVG' || tag === 'svg' || tag === 'CANVAS' || tag === 'STYLE' || tag === 'SCRIPT') return false;
+				// @menu begin widget-selector
 				if (tag === 'SELECT' || (cls && cls.contains('cbi-dropdown'))) return true;
 				return typeof n.querySelector === 'function' && !!n.querySelector('select, .cbi-dropdown');
+				// @menu end widget-selector
 			};
 			var nodeNeedsRedock = function (n, viewEl) {
 				if (!viewEl || !n || n.nodeType !== 1) return false;
@@ -3501,12 +3681,23 @@ return baseclass.extend({
 			ddObs = new MutationObserver(function (mutations) {
 				if (inDockRun) return;
 				var added = false;
+				// @menu begin table-state
+				var tableAdded = false;
+				// @menu end table-state
 				var viewEl = document.getElementById('view');
 				for (var mi = 0; mi < mutations.length; mi++) {
 					var m = mutations[mi];
 					if (!m.addedNodes) continue;
 					for (var ni = 0; ni < m.addedNodes.length; ni++) {
 						var an = m.addedNodes[ni];
+						// @menu begin table-redraw
+						// Keep table handling active after the initial enhancement
+						// observer stops, without rerunning unrelated view setup.
+						if (OBS_TABLE_PAGES[page] && !tableAdded && an.nodeType === 1 &&
+						    (an.matches('table, .table') || (an.childElementCount && an.querySelector('table, .table'))) &&
+						    !an.closest('.aw-obs-scroll') && viewEl && viewEl.contains(an))
+							tableAdded = true;
+						// @menu end table-redraw
 						if (nodeMightContainDropdown(an)) {
 							pendingRoots.push(an);
 							added = true;
@@ -3517,6 +3708,9 @@ return baseclass.extend({
 						}
 					}
 				}
+				// @menu begin wrap-tables
+				if (tableAdded) wrapObsTables();
+				// @menu end wrap-tables
 				if (added && !rafScheduled) {
 					rafScheduled = true;
 					if (typeof window.requestAnimationFrame === 'function') {
@@ -3608,6 +3802,7 @@ return baseclass.extend({
 				el.type = 'button';
 				el.addEventListener('click', function () {
 					if (it.theme && window.awSetTheme) window.awSetTheme(it.theme);
+					// @menu slot palette-modal
 					if (dlg && dlg.open) dlg.close();
 				});
 			}
@@ -3643,6 +3838,7 @@ return baseclass.extend({
 		rows[next].scrollIntoView({ block: 'nearest' });
 	},
 
+	// @menu begin telemetry
 	/* Zero steady-state polling: paint from 30s session cache or single one-shot native network.interface.dump fetch,
 	 * and accept passive updates via window 'aw:telemetry' events from active views. */
 	initTelemetryPill: function () {
@@ -3653,63 +3849,79 @@ return baseclass.extend({
 		var summarizeDump = function (res) {
 			var ifaces = (res && Array.isArray(res.interface)) ? res.interface : null;
 			if (!ifaces) return null;
-			var wanList = [];
-			var anyUp = false;
+			// A default route can belong to a repeater, a tunnel or a custom interface.
+			// Link state alone does not prove that the Internet is reachable.
+			var routed = [], named = [];
+			var hasWan = false;
 			ifaces.forEach(function (ifc) {
 				if (!ifc || !ifc.interface) return;
 				var nm = String(ifc.interface).toLowerCase();
-				if (ifc.up && nm !== 'loopback' && nm !== 'lo') anyUp = true;
-				if (/^wan/.test(nm)) wanList.push(ifc);
+				if (nm === 'loopback' || nm === 'lo') return;
+				if (/^w?wan/.test(nm)) {
+					hasWan = true;
+					if (ifc.up) named.push(ifc);
+				}
+				if (ifc.up && Array.isArray(ifc.route) && ifc.route.some(function (route) {
+					return route && (route.mask === 0 || route.mask === '0') &&
+						(route.target === '0.0.0.0' || route.target === '::');
+				})) routed.push(ifc);
 			});
-			var wanUp = wanList.some(function (x) { return !!x.up; });
-			var hasV4 = wanList.some(function (x) { return !!x.up && Array.isArray(x['ipv4-address']) && x['ipv4-address'].length > 0; });
-			var hasV6 = wanList.some(function (x) { return !!x.up && Array.isArray(x['ipv6-address']) && x['ipv6-address'].length > 0; });
+			var links = routed.length ? routed : named;
 			return {
 				ok: 1,
-				hasWan: wanList.length > 0,
-				wanUp: wanUp,
-				anyUp: anyUp,
-				hasV4: hasV4,
-				hasV6: hasV6
+				hasWan: hasWan || routed.length > 0,
+				wanUp: links.length > 0,
+				upstream: links.some(function (x) { return !/^wan/i.test(x.interface); }),
+				hasV4: links.some(function (x) { return Array.isArray(x['ipv4-address']) && x['ipv4-address'].length > 0; }),
+				hasV6: links.some(function (x) { return Array.isArray(x['ipv6-address']) && x['ipv6-address'].length > 0; })
 			};
 		};
 
 		var paint = function (snap) {
-			var cls = 'aw-live-pill';
+			var state = '';
 			var label = IS_ZH ? 'OpenWrt 在线' : 'OpenWrt Online';
 			if (snap && snap.label) {
 				label = String(snap.label);
-				if (snap.state === 'warn') cls += ' is-warn';
-				else if (snap.state === 'info') cls += ' is-info';
+				if (snap.state === 'warn' || snap.state === 'info') state = snap.state;
 			} else if (snap && snap.ok === 1) {
 				if (snap.hasWan) {
 					if (snap.wanUp) {
 						var proto = (snap.hasV4 && snap.hasV6) ? 'IPv4/IPv6' : (snap.hasV6 ? 'IPv6' : (snap.hasV4 ? 'IPv4' : ''));
-						label = (IS_ZH ? 'WAN 在线' : 'WAN Online') + (proto ? ' · ' + proto : '');
+						label = snap.upstream ? (IS_ZH ? '上游已连接' : 'Uplink Connected') : (IS_ZH ? 'WAN 在线' : 'WAN Online');
+						if (proto) label += ' · ' + proto;
 					} else {
 						label = IS_ZH ? 'WAN 未连接' : 'WAN Offline';
-						cls += ' is-warn';
+						state = 'warn';
 					}
 				} else if (snap.anyUp) {
 					label = IS_ZH ? '网络就绪' : 'Network Ready';
 				}
 			}
-			pill.className = cls;
+			pill.className = 'aw-live-pill' + (state ? ' is-' + state : '');
 			textEl.textContent = label;
+			return { label: label, state: state };
 		};
 
-		window.addEventListener('aw:telemetry', function (ev) {
-			var d = ev && ev.detail;
-			if (!d) return;
-			paint(d);
+		var cacheKey = 'airwork.telemetry';
+		var updated = false;
+		var publish = function (snap) {
+			// Cache only the visible status, never the dump or arbitrary event fields.
+			var visible = paint(snap);
 			try {
-				sessionStorage.setItem('airwork.telemetry', JSON.stringify({ at: Date.now(), snap: d }));
+				sessionStorage.setItem(cacheKey, JSON.stringify({
+					v: 2, zh: IS_ZH, at: Date.now(), snap: visible
+				}));
 			} catch (e) {}
+		};
+		window.addEventListener('aw:telemetry', function (ev) {
+			if (!ev || !ev.detail) return;
+			updated = true;
+			publish(ev.detail);
 		});
 
 		try {
-			var cached = JSON.parse(sessionStorage.getItem('airwork.telemetry') || 'null');
-			if (cached && cached.at && (Date.now() - cached.at) < 30000 && cached.snap) {
+			var cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+			if (cached && cached.v === 2 && cached.zh === IS_ZH && cached.at && (Date.now() - cached.at) < 30000 && cached.snap) {
 				paint(cached.snap);
 				return;
 			}
@@ -3718,15 +3930,12 @@ return baseclass.extend({
 		// One-shot initial status read (zero recurring setInterval!)
 		window.setTimeout(function () {
 			if (typeof document !== 'undefined' && document.hidden) return;
-			if (!callNetIfaceDump) return;
+			if (updated || !callNetIfaceDump) return;
 			Promise.resolve(callNetIfaceDump()).then(function (res) {
 				var snap = summarizeDump(res);
-				if (!snap) return;
-				paint(snap);
-				try {
-					sessionStorage.setItem('airwork.telemetry', JSON.stringify({ at: Date.now(), snap: snap }));
-				} catch (e) {}
+				if (!updated && snap) publish(snap);
 			}).catch(function () {});
 		}, 450);
 	}
+	// @menu end telemetry
 });

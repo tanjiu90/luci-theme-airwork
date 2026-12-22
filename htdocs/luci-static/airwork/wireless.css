@@ -1,0 +1,506 @@
+/* Wireless overview only. Preserve the native table and action cells. */
+.aw-radio {
+  padding-block: 3px;
+  text-align: start;
+}
+.aw-radio-title, .aw-radio-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.aw-radio-title strong {
+  color: var(--aw-text);
+  font-size: var(--fs-h2);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.aw-radio-generation {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--aw-accent-soft);
+  color: var(--aw-accent-strong);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.aw-radio-source {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--aw-accent-strong);
+  overflow-wrap: anywhere;
+}
+.aw-radio-metrics {
+  margin-top: 4px;
+  color: var(--aw-text-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  gap: 4px 0;
+}
+.aw-radio-metrics span { white-space: nowrap; padding-inline-end: 12px; }
+.aw-radio-metrics span + span {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--aw-border);
+}
+.aw-radio-metrics b { color: var(--aw-text); font-weight: 600; }
+.aw-radio-details {
+  color: var(--aw-text-2);
+  font-size: var(--fs-xs);
+}
+.aw-radio-details summary, .aw-link-details summary {
+  cursor: pointer;
+  display: block;
+  list-style: none;
+}
+:is(.aw-radio-details, .aw-link-details) summary::-webkit-details-marker { display: none; }
+.aw-radio-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.aw-radio-toggle::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+:is(.aw-radio-details, .aw-link-details)[open] .aw-radio-toggle::after { transform: translateY(2px) rotate(225deg); }
+:is(.aw-radio-details, .aw-link-details) summary:hover .aw-radio-toggle { color: var(--aw-accent-strong); }
+.aw-radio-driver {
+  margin-top: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.aw-radio-rates { font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.aw-radio-rates b { color: var(--aw-accent-strong); white-space: nowrap; font-weight: 600; }
+@media (max-width: 767px) {
+  .aw-radio-title { gap: 3px 6px; }
+  .aw-radio-title strong { font-size: var(--fs-lg); }
+  .aw-radio-metrics { gap: 2px 10px; }
+  .aw-radio-metrics span, .aw-radio-metrics span + span { border: 0; padding: 0; }
+}
+
+/* Only enhanced overview rows participate. Native controls stay in their cells. */
+#view table.table:has(> tbody > .aw-band-row, .aw-radio-source),
+#view tbody:has(> .aw-band-row, .aw-radio-source) {
+  display: block;
+  width: 100%;
+}
+#view table.table:has(> tbody > .aw-band-row, .aw-radio-source) {
+  container: aw-wireless / inline-size;
+  overflow: auto;
+  background: var(--aw-card);
+}
+/* An unconfigured radio may only have LuCI's driver name. Keep its badge
+   and let the original action group wrap below the name on small screens. */
+#view tr:not(.aw-band-row):has(.aw-radio-source) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#view tr:not(.aw-band-row):has(.aw-radio-source) > td[data-name="_stat"] {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#view tr:is(.aw-band-row, .aw-link-row) {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--aw-border-subtle);
+}
+#view tr:is(.aw-band-row, .aw-link-row):last-child { border-bottom: 0; }
+#view tr:is(.aw-band-row, .aw-link-row) > td {
+  display: block;
+  width: auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+#view tr.aw-band-row { background: var(--aw-bg-subtle); }
+/* LuCI caches the original action width inline before the longer labels
+   are rendered. Let each grid row measure its current button group. */
+#view tr:is(.aw-band-row, .aw-link-row, :has(.aw-radio-source)) > td.cbi-section-actions {
+  min-width: 0 !important;
+  width: auto !important;
+}
+#view tr:is(.aw-band-row, .aw-link-row, :has(.aw-radio-source)) > td.cbi-section-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#view .aw-band-row > td[data-name="_badge"],
+#view .aw-link-row > td[data-name="_badge"] > div { display: none; }
+#view .aw-band-row > td[data-name="_stat"] { grid-column: 1 / 3; }
+.aw-link-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--aw-text-2);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+}
+.aw-link-role::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--aw-text-3);
+}
+.aw-link-role.is-client { color: var(--aw-accent-strong); }
+.aw-link-role.is-client::before { background: currentColor; }
+.aw-link-details summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem max-content;
+  align-items: center;
+  gap: 5px 14px;
+  min-height: 34px;
+}
+.aw-link-details:lang(zh) summary { grid-template-columns: minmax(0, 1fr) 4.25rem max-content; }
+.aw-link-name { min-width: 0; }
+.aw-link-name, .aw-link-meta, .aw-link-meta .nowrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.aw-link-name { color: var(--aw-text); font-size: var(--fs-body); }
+.aw-link-state, .aw-link-details, .aw-radio-toggle {
+  font-size: var(--fs-xs);
+  color: var(--aw-text-2);
+}
+.aw-link-state { display: inline-flex; align-items: center; gap: 5px; }
+.aw-link-state::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.aw-link-state.is-up { color: var(--aw-success); }
+.aw-link-meta { margin-top: 5px; line-height: 1.7; }
+/* Use the available panel width, which changes when the sidebar is pinned. */
+@container aw-wireless (min-width: 52rem) {
+  #view tr:is(.aw-band-row, .aw-link-row) {
+    --aw-role-col: 9rem;
+    --aw-name-col: clamp(12rem, 17cqi, 20rem);
+    --aw-state-col: 6.5rem;
+    grid-template-columns: var(--aw-role-col) minmax(0, 1fr) auto;
+    column-gap: 1rem;
+  }
+  #view tr:is(.aw-band-row, .aw-link-row):lang(zh) { --aw-state-col: 4.25rem; }
+  .aw-radio-title, .aw-link-details summary {
+    display: grid;
+    justify-items: start;
+    column-gap: 1rem;
+  }
+  .aw-radio-title {
+    grid-template-columns: var(--aw-role-col) var(--aw-name-col) var(--aw-state-col) max-content;
+  }
+  .aw-radio-title .aw-radio-toggle { grid-column: 4; }
+  .aw-link-row .aw-link-details summary {
+    grid-template-columns: var(--aw-name-col) var(--aw-state-col) max-content;
+  }
+}
+@container aw-wireless (min-width: 32rem) and (max-width: 51.999rem) {
+  #view tr:is(.aw-band-row, .aw-link-row) {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  #view tr:is(.aw-band-row, .aw-link-row) > td.cbi-section-actions { grid-column: 1 / -1; }
+  .aw-radio-title .aw-radio-toggle { margin-inline-start: auto; }
+}
+@container aw-wireless (max-width: 31.999rem) {
+  #view tr:is(.aw-band-row, .aw-link-row) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 10px 12px;
+    margin-bottom: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--aw-border-subtle);
+  }
+  #view tr.aw-band-row {
+    background: var(--aw-bg-subtle);
+    border-radius: var(--r-data-table) var(--r-data-table) 0 0;
+    corner-shape: superellipse(1.5);
+  }
+  #view tr.aw-band-row:not(:first-child) { margin-top: 12px; }
+  #view tr.aw-link-row:is(:last-child, :has(+ .aw-band-row)) {
+    border-radius: 0 0 var(--r-data-table) var(--r-data-table);
+    border-bottom: 1px solid var(--aw-border-subtle);
+    corner-shape: superellipse(1.5);
+  }
+  #view .aw-band-row > td[data-name="_stat"] { grid-column: 1; }
+  #view tr:is(.aw-band-row, .aw-link-row) > td.cbi-section-actions > div {
+    justify-content: flex-start;
+  }
+  .aw-link-details summary { gap: 4px 9px; }
+  .aw-radio-title .aw-radio-toggle { margin-inline-start: auto; }
+  .aw-link-role { font-size: var(--fs-xs); }
+}
+
+/* Left and right share a grid per band. The LuCI table keeps polling even
+   when folded so its editor and diagnostics are always available. */
+#view .aw-wifi-board.can-fold:not(.is-advanced) + table.table { display: none; }
+.aw-wifi-native {
+  margin: 0 0 10px;
+  color: var(--aw-text-2);
+  font-size: var(--fs-sm);
+  text-align: start;
+}
+.aw-wifi-board {
+  container: wifi-panel / inline-size;
+  text-align: end;
+}
+.aw-wifi-band {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: start;
+  margin-block-end: 12px;
+  border: 1px solid var(--aw-border-subtle);
+  border-radius: var(--r-inner);
+  corner-shape: superellipse(1.5);
+  overflow: hidden;
+  color: var(--aw-text);
+}
+.aw-wifi-heading, .aw-wifi-line, .aw-wifi-desc {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+}
+.aw-wifi-heading {
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  padding: 10px 18px;
+  background: var(--aw-bg-subtle);
+  border-bottom: 1px solid var(--aw-border-subtle);
+  font-size: var(--fs-lg);
+}
+.aw-wifi-in, .aw-wifi-out { padding: 10px 18px 12px; }
+.aw-wifi-out { grid-column: 2; border-inline-start: 1px solid var(--aw-border-subtle); }
+.aw-wifi-out + .aw-wifi-out { border-block-start: 1px solid var(--aw-border-subtle); }
+.aw-wifi-line { justify-content: space-between; min-height: 34px; }
+.aw-wifi-desc { flex-wrap: wrap; min-width: 0; }
+.aw-wifi-desc strong {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--aw-text-2);
+}
+.aw-wifi-desc span {
+  color: var(--aw-text-3);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+.aw-wifi-desc span.is-up { color: var(--aw-success); }
+#view button.aw-wifi-action, #view button.aw-wifi-switch,
+#modal_overlay button.aw-wifi-pick {
+  appearance: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: var(--aw-accent-strong);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  padding: 0;
+  cursor: pointer;
+}
+#view button.aw-wifi-action { flex: none; min-height: 34px; white-space: nowrap; }
+#view button.aw-wifi-action:hover { text-decoration: underline; }
+#view button.aw-wifi-switch {
+  display: grid;
+  align-content: center;
+  flex: none;
+  width: 46px;
+  height: 42px;
+  border-radius: var(--r-pill);
+}
+#view .aw-wifi-switch::before, #view .aw-wifi-switch::after {
+  content: '';
+  grid-area: 1 / 1;
+  border-radius: var(--r-pill);
+}
+#view .aw-wifi-switch::before {
+  width: 46px;
+  height: 28px;
+  background: var(--aw-switch-off);
+  transition: background-color .2s;
+}
+#view .aw-wifi-switch::after {
+  width: 24px;
+  height: 24px;
+  margin: 2px;
+  background: var(--aw-switch-knob);
+  box-shadow: 0 1px 4px #0003, 0 0 1px #0002;
+  transition: transform .22s ease;
+}
+#view .aw-wifi-switch[aria-checked="true"]::before { background: var(--aw-switch-on); }
+#view .aw-wifi-switch[aria-checked="true"]::after { transform: translateX(18px); }
+#view .aw-wifi-switch:focus-visible { outline: 2px solid var(--aw-accent-strong); }
+#view .aw-wifi-board button:disabled, #modal_overlay button.aw-wifi-pick:disabled {
+  opacity: .55;
+  cursor: default;
+}
+@container wifi-panel (max-width: 41rem) {
+  .aw-wifi-band { grid-template-columns: minmax(0, 1fr); }
+  .aw-wifi-in, .aw-wifi-out, .aw-wifi-heading { padding-inline: 12px; }
+  .aw-wifi-out { grid-column: 1; border-inline-start: 0; border-block-start: 1px solid var(--aw-border-subtle); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #view .aw-wifi-switch::before, #view .aw-wifi-switch::after { transition: none; }
+}
+#modal_overlay > .modal:has(> .aw-wifi-picker),
+#modal_overlay > .modal:has(> .aw-wifi-join) { width: min(480px, 100%); }
+#modal_overlay ul.aw-wifi-picker {
+  list-style: none;
+  padding: 0;
+  max-height: 56dvh;
+}
+#modal_overlay .aw-wifi-picker li + li { border-top: 1px solid var(--aw-border-subtle); }
+#modal_overlay button.aw-wifi-pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 6px;
+  gap: 4px;
+  text-align: start;
+  color: var(--aw-text);
+  white-space: normal;
+}
+#modal_overlay .aw-wifi-pick strong, .aw-wifi-join strong { overflow-wrap: anywhere; }
+#modal_overlay .aw-wifi-pick span, .aw-wifi-join p { font-size: var(--fs-xs); color: var(--aw-text-2); }
+#modal_overlay button.aw-wifi-pick:hover { background: var(--aw-bg-subtle); }
+#modal_overlay .aw-wifi-join input { width: 100%; margin-block: 12px; }
+
+/* The scan view refreshes its own rows. Keep the native buttons and data. */
+#modal_overlay .modal:has(> .right > button[data-state]) > table.table {
+  --aw-channel: "Channel ";
+  overflow-wrap: normal;
+}
+#modal_overlay .modal:has(> .right > button[data-state]) > table.table:lang(zh) {
+  --aw-channel: "信道 ";
+}
+#modal_overlay .modal:has(> .right > button[data-state]) > table.table td:nth-child(2) {
+  width: 30%;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 959px) {
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table {
+    scroll-padding-top: 0;
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table tbody {
+    display: block;
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table .table-titles {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table tr:not(.table-titles) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 8px;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid var(--aw-table-sep);
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table tr > td {
+    display: block;
+    padding: 0;
+    width: auto;
+    min-width: 0;
+    border: 0;
+    text-align: start !important;
+    font-size: var(--fs-xs);
+    overflow-wrap: anywhere;
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table td:nth-child(2) {
+    grid-area: 1 / 1;
+    width: auto;
+    font-size: var(--fs-body);
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table td:nth-child(7) {
+    grid-area: 1 / 2;
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table td:nth-child(3)::before {
+    content: var(--aw-channel);
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table td:nth-child(4) {
+    grid-area: 3 / 2;
+    color: var(--aw-text-2);
+  }
+  #modal_overlay .modal:has(> .right > button[data-state]) > table.table td:is(:nth-child(6), [colspan]) {
+    grid-column: 1 / -1;
+    color: var(--aw-text-2);
+  }
+}
+
+/* A local AP can be shared from either the panel or the native LuCI row. */
+#aw-hotspots {
+  margin-block-end: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-inner);
+  background: var(--aw-bg-subtle);
+}
+#aw-hotspots h3, #aw-hotspots p { margin: 0 0 var(--sp-1); }
+.aw-hotspot-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-block: var(--sp-1);
+}
+.aw-hotspot-option + .aw-hotspot-option { border-top: 1px solid var(--aw-border-subtle); }
+.aw-hotspot-option > div { min-width: 0; overflow-wrap: anywhere; }
+.aw-hotspot-option span { display: block; color: var(--aw-text-2); font-size: var(--fs-sm); }
+#aw-hotspots button.aw-wifi-action { min-width: 56px; min-height: 44px; }
+.aw-wifi-shareable { flex-wrap: wrap; }
+.aw-wifi-shareable .aw-wifi-desc { flex: 1 1 8rem; }
+.aw-wifi-tools {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+  gap: var(--sp-4);
+}
+#view button.aw-wifi-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+}
+#view button.aw-wifi-share svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-linejoin: round;
+}
+#view button.aw-wifi-share[aria-busy] { opacity: .55; cursor: progress; }
+#view button.aw-wifi-share:focus-visible { outline: 2px solid var(--aw-focus); outline-offset: 2px; }
+#view td[data-name="_stat"]:has(> .aw-wifi-share) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sp-4);
+}
+#view td[data-name="_stat"]:has(> .aw-wifi-share) > div { flex: 1 1 21rem; min-width: 0; }
+@media (pointer: coarse) {
+  .aw-wifi-tools { gap: var(--sp-2); }
+  #view button.aw-wifi-action { min-height: 44px; min-width: 44px; }
+}

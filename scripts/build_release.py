@@ -2,15 +2,30 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
+import json
 import io
 import os
 import pathlib
-import stat
+import re
+import sys
+import tempfile
+from contextlib import contextmanager
 import tarfile
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 FIXED_MTIME = 1735689600
+DEFAULT_TAG = "v2.0.0"
+
+
+@contextmanager
+def _tar(stream):
+    # TarInfo.mtime alone doesn't suppress the gzip timestamp or output filename.
+    with gzip.GzipFile(filename="", mode="wb", fileobj=stream, mtime=FIXED_MTIME) as gz:
+        with tarfile.open(fileobj=gz, mode="w") as tf:
+            yield tf
+
 
 CONTROL_TEMPLATE = """Package: luci-theme-airwork
 Version: {pkg_version}-{pkg_release}
@@ -70,6 +85,9 @@ def _collect_payload_files(repo_root: pathlib.Path) -> list[tuple[str, bytes, in
     for p in sorted(htdocs_root.rglob("*")):
         if not p.is_file():
             continue
+        if p.is_symlink() or (p.suffix == ".woff2" and p.name not in (
+                "AlibabaPuHuiTi-Regular.woff2", "AlibabaPuHuiTi-SemiBold.woff2")):
+            raise ValueError(f"Unapproved public asset: {p.name}")
         rel = "www/" + p.relative_to(htdocs_root).as_posix()
         data = p.read_bytes()
         if p.suffix != ".woff2" and b"\r\n" in data:
@@ -135,8 +153,12 @@ def _ensure_parent_dirs(tf: tarfile.TarFile, file_paths: list[str], *, dot_prefi
         tf.addfile(ti)
 
 
-def build_release(*, tag: str = "v1.0.0", out_dir: pathlib.Path | None = None, repo_root: pathlib.Path = REPO_ROOT) -> dict[str, object]:
-    clean_ver = tag.lstrip("v")
+def build_release(*, tag: str = DEFAULT_TAG, out_dir: pathlib.Path | None = None, repo_root: pathlib.Path = REPO_ROOT) -> dict[str, object]:
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag):
+        raise ValueError("Expected vMAJOR.MINOR.PATCH")
+    clean_ver = tag[1:]
+    if f"PKG_VERSION:={clean_ver}" not in (repo_root / "Makefile").read_text(encoding="utf-8").splitlines():
+        raise ValueError("Build tag must match the SDK package version")
     dest_dir = out_dir or (repo_root / "dist" / tag)
     dest_dir.mkdir(parents=True, exist_ok=True)
 
@@ -146,7 +168,7 @@ def build_release(*, tag: str = "v1.0.0", out_dir: pathlib.Path | None = None, r
     # 1. Universal .tar.gz archive (used by install.sh on 23.05 / 24.10 / 25.12+)
     tar_name = f"luci-theme-airwork-{tag}.tar.gz"
     tar_path = dest_dir / tar_name
-    with tarfile.open(tar_path, "w:gz", compresslevel=9) as tf:
+    with tar_path.open("wb") as stream, _tar(stream) as tf:
         _ensure_parent_dirs(tf, [rel for rel, _, _ in payload], dot_prefix="")
         for rel, data, mode in payload:
             _add_file(tf, rel, data, mode=mode)
@@ -156,7 +178,7 @@ def build_release(*, tag: str = "v1.0.0", out_dir: pathlib.Path | None = None, r
     ipk_path = dest_dir / ipk_name
 
     data_buf = io.BytesIO()
-    with tarfile.open(fileobj=data_buf, mode="w:gz", compresslevel=9) as dtf:
+    with _tar(data_buf) as dtf:
         _ensure_parent_dirs(dtf, [rel for rel, _, _ in payload], dot_prefix="./")
         for rel, data, mode in payload:
             _add_file(dtf, f"./{rel}", data, mode=mode)
@@ -169,13 +191,13 @@ def build_release(*, tag: str = "v1.0.0", out_dir: pathlib.Path | None = None, r
         mtime=FIXED_MTIME,
         installed_size=total_bytes,
     )
-    with tarfile.open(fileobj=ctrl_buf, mode="w:gz", compresslevel=9) as ctf:
+    with _tar(ctrl_buf) as ctf:
         _add_file(ctf, "./control", ctrl_text.encode("utf-8"), mode=0o644)
         _add_file(ctf, "./postinst", POSTINST_SCRIPT.encode("utf-8"), mode=0o755)
         _add_file(ctf, "./prerm", PRERM_SCRIPT.encode("utf-8"), mode=0o755)
     ctrl_tgz = ctrl_buf.getvalue()
 
-    with tarfile.open(ipk_path, "w:gz", compresslevel=9) as itf:
+    with ipk_path.open("wb") as stream, _tar(stream) as itf:
         _add_file(itf, "./debian-binary", b"2.0\n", mode=0o644)
         _add_file(itf, "./data.tar.gz", data_tgz, mode=0o644)
         _add_file(itf, "./control.tar.gz", ctrl_tgz, mode=0o644)
@@ -201,13 +223,59 @@ def build_release(*, tag: str = "v1.0.0", out_dir: pathlib.Path | None = None, r
     }
 
 
+def build_layer(*, out_dir: pathlib.Path | None = None, font_dir: pathlib.Path | None = None):
+    """Stage an unsigned add-on for the existing modular packaging and signing pipeline."""
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from profiles.f50pro import collect
+
+    meta, payload = collect(REPO_ROOT, font_dir)
+    version = meta["version"]
+    addon = meta["addon"]
+    dest = out_dir or (REPO_ROOT / "dist" / "f50pro" / version)
+    dest.mkdir(parents=True, exist_ok=True)
+    archive = f"airwork-{addon}-{version}-layer.tar.gz"
+    items = [(addon + "/manifest.json", (json.dumps(meta, ensure_ascii=False, indent=2) + "\n").encode(), 0o644)]
+    for f in meta["files"]:
+        path = f["path"].lstrip("/")
+        items.append((addon + "/files/" + path, payload[path], int(f["mode"], 8)))
+
+    # Never merge old or unlisted files (in particular, local fonts) into a new layer.
+    if (dest / addon).exists() or (dest / addon).is_symlink():
+        raise FileExistsError(f"Choose a fresh --out-dir, {dest / addon} already exists")
+    with tempfile.TemporaryDirectory(dir=dest) as temp:
+        stage = pathlib.Path(temp)
+        with (stage / archive).open("wb") as stream, _tar(stream) as tf:
+            _ensure_parent_dirs(tf, [path for path, _, _ in items])
+            for path, data, mode in items:
+                target = stage / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+                target.chmod(mode)
+                _add_file(tf, path, data, mode=mode)
+        digest = sha256_file(stage / archive)
+        (stage / "SHA256SUMS.txt").write_bytes(f"{digest}  {archive}\n".encode())
+        for name in (addon, archive, "SHA256SUMS.txt"):
+            (stage / name).replace(dest / name)
+    return dict(profile="f50pro", version=version, out_dir=str(dest), file_count=meta["file_count"],
+                archive=archive, sha256=digest, signed=False)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--tag", default="v1.0.0")
-    parser.add_argument("--out-dir", type=pathlib.Path, default=None)
+    parser.add_argument("--profile", choices=("generic", "f50pro"), default="generic")
+    parser.add_argument("--tag", help="Generic package tag (defaults to " + DEFAULT_TAG + ")")
+    parser.add_argument("--out-dir", type=pathlib.Path)
+    parser.add_argument("--font-dir", type=pathlib.Path, help="Local F50 Pro font overrides only")
     args = parser.parse_args(argv)
-    import json
-    res = build_release(tag=args.tag, out_dir=args.out_dir)
+    if args.profile == "f50pro":
+        if args.tag:
+            parser.error("The add-on version is defined in profiles/f50pro/addon.json")
+        res = build_layer(out_dir=args.out_dir, font_dir=args.font_dir)
+    else:
+        if args.font_dir:
+            parser.error("--font-dir is only valid with --profile f50pro")
+        res = build_release(tag=args.tag or DEFAULT_TAG, out_dir=args.out_dir)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0
 

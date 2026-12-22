@@ -47,6 +47,7 @@ def _run_sh(cmd: str, *, env: dict[str, str] | None = None, cwd: pathlib.Path | 
 def test_zero_legacy_device_tokens_and_lf_only() -> None:
     forbidden = re.compile(
         r"(" + "|".join([
+            r"f50[a-z]*-",
             "f" + "50pro",
             "f" + "50v3",
             "F5" + "0UI",
@@ -66,27 +67,28 @@ def test_zero_legacy_device_tokens_and_lf_only() -> None:
     binary_exts = {".woff2", ".png", ".jpg", ".jpeg", ".gif", ".ico"}
 
     checked = 0
-    for p in sorted(REPO_ROOT.rglob("*")):
-        if not p.is_file():
-            continue
-        rel_parts = set(p.relative_to(REPO_ROOT).parts)
-        if rel_parts & skip_dirs:
-            continue
-        raw = p.read_bytes()
-        if p.suffix.lower() in binary_exts:
-            continue
-        assert b"\r\n" not in raw, f"CRLF line ending found in {p.relative_to(REPO_ROOT)}"
-        txt = raw.decode("utf-8")
-        hits = forbidden.findall(txt)
-        assert not hits, f"Residual device-specific tokens in {p.relative_to(REPO_ROOT)}: {sorted(set(hits))}"
-        checked += 1
+    for base, folders, names in os.walk(REPO_ROOT):
+        folders[:] = [d for d in folders if d not in skip_dirs]
+        for name in names:
+            p = pathlib.Path(base) / name
+            rel = p.relative_to(REPO_ROOT)
+            if p.suffix.lower() in binary_exts:
+                continue
+            raw = p.read_bytes()
+            assert b"\r\n" not in raw, f"CRLF line ending found in {rel}"
+            if rel.parts[0] not in {"htdocs", "root"} and str(rel.as_posix()) not in {"Makefile", "scripts/install.sh"}:
+                continue
+            hits = forbidden.findall(raw.decode("utf-8"))
+            assert not hits, f"Residual device-specific tokens in {rel}: {sorted(set(hits))}"
+            checked += 1
     assert checked >= 15
 
 
 def test_css_braces_font_budget_and_theme_token_parity() -> None:
     static_dir = REPO_ROOT / "htdocs" / "luci-static" / "airwork"
     css_files = sorted(static_dir.glob("*.css"))
-    assert len(css_files) == 5
+    assert len(css_files) == 9
+    assert static_dir / "overview.css" in css_files
     for css_path in css_files:
         txt = css_path.read_text(encoding="utf-8")
         assert txt.count("{") == txt.count("}"), f"Unbalanced braces in {css_path.name}"
@@ -107,6 +109,12 @@ def test_css_braces_font_budget_and_theme_token_parity() -> None:
     semi = fonts_dir / "AlibabaPuHuiTi-SemiBold.woff2"
     assert reg.is_file() and semi.is_file()
     assert reg.stat().st_size + semi.stat().st_size <= 380 * 1024
+    assert 'Microsoft YaHei' not in tok_txt and 'Consolas' not in tok_txt
+    header = (REPO_ROOT / "root/usr/share/ucode/luci/template/themes/airwork/header.ut").read_text(encoding="utf-8")
+    assert "if (misans)" in header
+    for name in ("Regular", "Medium", "Semibold", "Bold"):
+        assert f"MiSans-{name}.woff2" in header
+    assert 'id="aw-overview" hidden' in header
 
 
 def test_js_and_posix_shell_syntax() -> None:
@@ -114,6 +122,11 @@ def test_js_and_posix_shell_syntax() -> None:
     assert node, "node is required"
     for js in (
         REPO_ROOT / "htdocs/luci-static/airwork/airwork-ui.js",
+        REPO_ROOT / "htdocs/luci-static/airwork/wireless.js",
+        REPO_ROOT / "htdocs/luci-static/airwork/hotspot.js",
+        REPO_ROOT / "htdocs/luci-static/airwork/usb.js",
+        REPO_ROOT / "htdocs/luci-static/airwork/qr-encoder.js",
+        REPO_ROOT / "htdocs/luci-static/airwork/overview.js",
         REPO_ROOT / "htdocs/luci-static/resources/menu-airwork.js",
     ):
         r = subprocess.run([node, "--check", str(js)], capture_output=True, text=True, encoding="utf-8", timeout=15)
@@ -142,7 +155,7 @@ const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 const uiSrc = fs.readFileSync(process.argv[1], 'utf8');
 const menuSrc = fs.readFileSync(process.argv[2], 'utf8');
 
-function runScenario(lang, includeThirdParty, rpcResult) {
+function runScenario(lang, includeThirdParty, rpcResult, packageRoutes = []) {
   let menuMod = null;
   let declaredCalls = [];
   let loadedMod = null;
@@ -213,7 +226,6 @@ function runScenario(lang, includeThirdParty, rpcResult) {
   }
 
   const els = {
-    'aw-rail-nav': makeEl('nav', 'aw-rail-nav'),
     'aw-sidebar-nav': makeEl('nav', 'aw-sidebar-nav'),
     'aw-drawer-nav': makeEl('nav', 'aw-drawer-nav'),
     'aw-drawer-quick': makeEl('div', 'aw-drawer-quick'),
@@ -237,9 +249,10 @@ function runScenario(lang, includeThirdParty, rpcResult) {
   const docEl = makeEl('html');
   docEl.lang = lang;
   const bodyEl = makeEl('body');
-  bodyEl.setAttribute('data-page', 'admin-status-overview');
-  bodyEl.setAttribute('data-nav-stamp', `${lang}:root:1.0.0:1-1`);
-  bodyEl.setAttribute('data-active-path', 'status/overview');
+  const path = packageRoutes.length ? ['admin', 'system', packageRoutes[0]] : ['admin', 'status', 'overview'];
+  bodyEl.setAttribute('data-page', path.join('-'));
+  bodyEl.setAttribute('data-nav-stamp', `${lang}:root:2.0.0:1-1`);
+  bodyEl.setAttribute('data-active-path', path.slice(1).join('/'));
 
   const storeMap = () => {
     const m = {};
@@ -289,11 +302,17 @@ function runScenario(lang, includeThirdParty, rpcResult) {
       }
     }
   };
+  for (const name of packageRoutes) {
+    menuTree.children.system.children[name] = { name, title: 'Software', order: 5 };
+  }
   if (includeThirdParty) {
     menuTree.children.services = {
       name: 'services', title: 'Services', order: 25,
       children: {
-        openclash: { name: 'openclash', title: 'OpenClash', order: 1, children: { client: { name: 'client', title: 'Client', order: 1 } } },
+        openclash: { name: 'openclash', title: 'OpenClash', order: 1, children: {
+          client: { name: 'client', title: 'Client', order: 1 },
+          'config-subscribe': { name: 'config-subscribe', title: 'Subscriptions', order: 2 }
+        } },
         tailscale: { name: 'tailscale', title: 'Tailscale', order: 2 },
         adguardhome: { name: 'adguardhome', title: 'AdGuard Home', order: 3 }
       }
@@ -310,6 +329,9 @@ function runScenario(lang, includeThirdParty, rpcResult) {
   markSat(menuTree);
   const rootTree = { children: { admin: menuTree } };
 
+  const keyboard = {viewport: {height: 844, addEventListener(event, fn) {
+    if (event === 'resize') this.resize = fn;
+  }}};
   const sandbox = {
     console, Promise, Math, Date, JSON, Object, Array, String, Number, Boolean, Set, Map, RegExp, Error,
     _: (s) => s,
@@ -325,7 +347,7 @@ function runScenario(lang, includeThirdParty, rpcResult) {
       return el;
     },
     L: {
-      env: { scriptname: '/cgi-bin/luci', requestpath: ['admin', 'status', 'overview'], dispatchpath: ['admin', 'status', 'overview'] },
+      env: { scriptname: '/cgi-bin/luci', requestpath: path, dispatchpath: path },
       url: (...parts) => '/cgi-bin/luci/' + parts.filter(Boolean).join('/'),
       bind: (fn, ctx) => fn.bind(ctx),
     },
@@ -340,11 +362,14 @@ function runScenario(lang, includeThirdParty, rpcResult) {
       querySelectorAll: (sel) => sel === '.cbi-section' ? [] : [],
       createElement: (tag) => makeEl(tag),
       createDocumentFragment: () => makeEl('frag'),
-      addEventListener: () => {},
+      addEventListener: (event, fn) => {
+        if (event === 'focusin' || event === 'focusout') keyboard[event] = fn;
+      },
       dispatchEvent: () => {},
     },
     navigator: { platform: 'Linux x86_64', userAgent: 'Mozilla/5.0' },
     window: {
+      visualViewport: keyboard.viewport,
       innerWidth: 1440,
       innerHeight: 900,
       location: { pathname: '/cgi-bin/luci/admin/status/overview', search: '' },
@@ -386,7 +411,7 @@ function runScenario(lang, includeThirdParty, rpcResult) {
   assert(menuMod && typeof menuMod.__init__ === 'function', 'menu-airwork did not export baseclass object');
   menuMod.__init__();
 
-  return { sandbox, menuMod, els, declaredCalls, timers };
+  return { sandbox, menuMod, els, declaredCalls, timers, keyboard };
 }
 
 (async () => {
@@ -401,8 +426,50 @@ function runScenario(lang, includeThirdParty, rpcResult) {
   assert(enRun.els['aw-live-pill-text'].textContent === 'WAN Online · IPv4/IPv6', 'Expected WAN Online pill, got: ' + enRun.els['aw-live-pill-text'].textContent);
   const enTabs = enRun.els['aw-mobile-tabbar'].querySelectorAll('a').map(a => a.href);
   assert(enTabs.length === 4 && new Set(enTabs).size === 4, 'Mobile 5-tab bar must have 4 unique hrefs: ' + JSON.stringify(enTabs));
+  const linksOf = (run, id) => run.els[id].querySelectorAll('a');
+  const mobileOrder = run => linksOf(run, 'aw-mobile-tabbar').map(a => a.getAttribute('data-mod')).join(',');
+  assert(mobileOrder(enRun) === 'overview,wifi,netcfg,monitor', 'Default phone priorities: ' + enTabs);
+  assert(enTabs[1].endsWith('/network/wireless') && enTabs[2].endsWith('/network/network'), 'Wi-Fi and network must lead to their own pages');
+  const quick = run => linksOf(run, 'aw-drawer-quick').map(a => a.href);
+  assert(quick(enRun)[0].endsWith('/network/diagnostics'), 'Diagnostics shortcut must bypass other monitor pages');
+  assert(!quick(enRun).some(h => h.includes('openclash')), 'No shortcut without a menu route');
+  const {sandbox: {window: phone, document: doc}, keyboard} = enRun;
+  const editor = {tagName: 'TEXTAREA'};
+  const hidden = () => doc.body.classList.contains('aw-kbd-open');
+  phone.innerWidth = 390;
+  phone.innerHeight = 844;
+  doc.activeElement = editor;
+  keyboard.focusin({target: editor});
+  assert(hidden(), 'Typing must hide the bottom bar');
+  for (const h of [810, 495]) {
+    keyboard.viewport.height = h;
+    keyboard.viewport.resize();
+  }
+  assert(hidden(), 'An intermediate animation frame must not leave the bar visible');
+  phone.innerHeight = 495;
+  keyboard.viewport.resize();
+  assert(hidden(), 'Layout viewport can shrink together with the keyboard');
+  phone.innerHeight = keyboard.viewport.height = 844;
+  keyboard.viewport.resize();
+  assert(!hidden(), 'Closing the keyboard must restore navigation even if focus stays');
+  keyboard.focusin({target: {tagName: 'INPUT', readOnly: true}});
+  assert(!hidden(), 'Read-only fields should keep navigation visible');
   assert(!enRun.els['aw-mobile-tabbar'].innerHTML.includes('SIM'), 'Vanilla OpenWrt must never show SIM tab');
   assert(enRun.els['aw-drawer-quick'].querySelectorAll('a').length >= 2, 'Drawer quick chips must populate');
+  const storeLinks = el => el.querySelectorAll('a').filter(a => a.getAttribute('data-mod') === 'store');
+  assert(storeLinks(enRun.els['aw-sidebar-nav']).length === 0, 'Missing route must not create a store');
+  for (const routes of [['package-manager'], ['opkg'], ['package-manager', 'opkg']]) {
+    const example = runScenario('zh_cn', false, {interface: []}, routes);
+    await example.menuMod.loadMenuSerialized(false);
+    for (const key of ['aw-sidebar-nav', 'aw-drawer-nav']) {
+      const links = storeLinks(example.els[key]);
+      assert(links.length === 1 && links[0].href.endsWith('system/' + routes[0]), 'Store route lost or duplicated');
+      assert(links[0].getAttribute('aria-current') === 'page', 'Store must be active');
+      assert(links[0].getAttribute('aria-label') === '扩展商店', 'Store label missing');
+    }
+    const results = example.menuMod.cmdkItems.filter(it => it.href && it.href.endsWith('system/' + routes[0]));
+    assert(results.length === 1 && results[0].keywords.includes('软件包'), 'Package search must be preserved');
+  }
 
   // 2. Chinese OpenWrt + third-party plugins (OpenClash, Tailscale, unknown AdGuard Home) + RPC denied fallback
   const zhRun = runScenario('zh_cn', true, new Error('Access denied'));
@@ -410,10 +477,18 @@ function runScenario(lang, includeThirdParty, rpcResult) {
   zhRun.timers.forEach(fn => fn());
   await new Promise(r => setTimeout(r, 20));
   const cmdkUrls = zhRun.menuMod.cmdkItems.map(x => x.href).filter(Boolean);
+  assert(mobileOrder(zhRun) === 'overview,wifi,netcfg,openclash', 'Promote installed proxy');
+  assert(quick(zhRun).some(h => h.endsWith('/services/openclash/config-subscribe')), 'Subscription missing from drawer');
   assert(cmdkUrls.some(u => u.includes('services/openclash')), 'OpenClash route missing from cmdk');
   assert(cmdkUrls.some(u => u.includes('services/tailscale')), 'Tailscale route missing from cmdk');
   assert(cmdkUrls.some(u => u.includes('services/adguardhome')), 'Unknown 3rd-party services/adguardhome was dropped!');
   assert(zhRun.els['aw-live-pill-text'].textContent === 'OpenWrt 在线' || !zhRun.els['aw-live-pill-text'].textContent, 'Fallback pill failed gracefully');
+  for (const scenario of [enRun, zhRun]) {
+    const links = scenario.els['aw-sidebar-nav'].querySelectorAll('a');
+    assert(links.length > 0 && links.every(a => a.getAttribute('aria-label') && a.getAttribute('aria-label') === a.getAttribute('title')), 'Icon links need accessible names');
+    assert(new Set(links.map(a => a.href)).size === links.length, 'Duplicate sidebar destinations');
+    assert(links.some(a => a.getAttribute('aria-current') === 'page'), 'Current module missing');
+  }
 
   console.log('NODE_VM_UNIVERSAL_MENU_OK');
 })().catch((err) => { console.error(err); process.exit(1); });
@@ -425,9 +500,9 @@ function runScenario(lang, includeThirdParty, rpcResult) {
 
 def test_install_sh_sandbox_install_and_safe_uninstall(tmp_path: pathlib.Path) -> None:
     dist_dir = tmp_path / "dist"
-    info = build_release(tag="v1.0.0", out_dir=dist_dir, repo_root=REPO_ROOT)
-    tar_meta = info["artifacts"]["luci-theme-airwork-v1.0.0.tar.gz"]
-    tar_posix = _to_posix_shell_path(dist_dir / "luci-theme-airwork-v1.0.0.tar.gz")
+    info = build_release(tag="v2.0.0", out_dir=dist_dir, repo_root=REPO_ROOT)
+    tar_meta = info["artifacts"]["luci-theme-airwork-v2.0.0.tar.gz"]
+    tar_posix = _to_posix_shell_path(dist_dir / "luci-theme-airwork-v2.0.0.tar.gz")
     inst_posix = _to_posix_shell_path(REPO_ROOT / "scripts/install.sh")
 
     fake_root = tmp_path / "rootfs"
@@ -513,11 +588,11 @@ echo "SANDBOX_INSTALL_UNINSTALL_OK"
 
 def test_release_packages_ipk_tarball_and_sums(tmp_path: pathlib.Path) -> None:
     out_dir = tmp_path / "rel"
-    res = build_release(tag="v1.0.0", out_dir=out_dir, repo_root=REPO_ROOT)
-    assert res["file_count"] == 14 + 2  # 14 theme assets + LICENSE + THIRD_PARTY_NOTICES.md
+    res = build_release(tag="v2.0.0", out_dir=out_dir, repo_root=REPO_ROOT)
+    assert res["file_count"] == 23 + 2  # 23 theme assets + LICENSE + THIRD_PARTY_NOTICES.md
 
-    tar_p = out_dir / "luci-theme-airwork-v1.0.0.tar.gz"
-    ipk_p = out_dir / "luci-theme-airwork_1.0.0-1_all.ipk"
+    tar_p = out_dir / "luci-theme-airwork-v2.0.0.tar.gz"
+    ipk_p = out_dir / "luci-theme-airwork_2.0.0-1_all.ipk"
     sums_p = out_dir / "SHA256SUMS.txt"
     assert tar_p.is_file() and ipk_p.is_file() and sums_p.is_file()
 
@@ -542,12 +617,20 @@ def test_release_packages_ipk_tarball_and_sums(tmp_path: pathlib.Path) -> None:
             assert "Package: luci-theme-airwork\n" in ctrl_txt
             assert "Architecture: all\n" in ctrl_txt
             assert "License: Apache-2.0\n" in ctrl_txt
-            assert "Version: 1.0.0-1\n" in ctrl_txt
+            assert "Version: 2.0.0-1\n" in ctrl_txt
 
         data_raw = itf.extractfile("./data.tar.gz").read()
         with tarfile.open(fileobj=io.BytesIO(data_raw), mode="r:gz") as dtf:
             d_names = [m.name for m in dtf.getmembers()]
             assert "./www/luci-static/airwork/main.css" in d_names
+            assert "./www/luci-static/airwork/wireless.js" in d_names
+            assert "./www/luci-static/airwork/hotspot.js" in d_names
+            assert "./www/luci-static/airwork/hotspot.css" in d_names
+            assert "./www/luci-static/airwork/wireless.css" in d_names
+            assert "./www/luci-static/airwork/qr-encoder.js" in d_names
+            assert "./www/luci-static/airwork/overview.js" in d_names
+            assert "./www/luci-static/airwork/overview.css" in d_names
+            assert not any("MiSans-" in filename for filename in d_names)
             assert "./www/luci-static/resources/menu-airwork.js" in d_names
             assert "./usr/share/ucode/luci/template/themes/airwork/header.ut" in d_names
             assert "./etc/uci-defaults/30_luci-theme-airwork" in d_names

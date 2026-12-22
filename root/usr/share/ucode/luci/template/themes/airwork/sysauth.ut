@@ -1,16 +1,20 @@
 {#
- Airwork LuCI Centered Minimal Login Page (luci-theme-airwork v1.0.0)
+ Airwork LuCI Centered Minimal Login Page (luci-theme-airwork v2.0.0)
 -#}
 {%
 	const boardinfo = ubus.call('system', 'board') ?? {};
+	// @theme begin identity
 	const hostname = striptags(boardinfo.hostname ?? 'OpenWrt');
 	const raw_model = striptags(boardinfo.model ?? '');
+	// @theme end identity
 	const luci_raw = version.luciname ?? 'LuCI';
 	const luci_short = trim(replace(luci_raw, /\s*\(HEAD detached[^)]*\)\s*branch\b|\s+branch$/gi, '')) || 'LuCI';
+	// @theme begin subtitle
 	const is_zh = match(dispatcher.lang ?? '', /^zh/i) != null;
 	const login_sub = length(raw_model) > 0 && length(raw_model) <= 44
 		? raw_model
 		: (is_zh ? 'OpenWrt 管理控制台 · 身份验证' : 'OpenWrt Management Console · Sign In');
+	// @theme end subtitle
 -%}
 {% include('header', { blank_page: true, prefetched_boardinfo: boardinfo }) %}
 
@@ -32,10 +36,12 @@
 	<form method="post" class="aw-login-card">
 		<div class="aw-login-brand">
 			<div class="aw-login-logo">
-				<img src="{{ media }}/images/logo.svg?v=1.0.0" alt="">
+				<img src="{{ media }}/images/logo.svg?v=2.0.0" alt="">
 			</div>
 			<h1 class="aw-login-host">{{ entityencode(hostname) }}</h1>
+{# @theme begin subtitle-render #}
 			<p class="aw-login-sub">{{ entityencode(login_sub) }}</p>
+{# @theme end subtitle-render #}
 		</div>
 
 		<div class="aw-login-form">
@@ -58,7 +64,9 @@
 	</form>
 
 	<footer class="aw-login-foot">
-		<span title="{{ entityencode(version.distname + ' ' + version.distversion + ' · ' + luci_raw, true) }}">{{ version.distname }} {{ version.distversion }} · {{ luci_short }} · Airwork</span>
+{# @theme begin credits #}
+		<span title="{{ entityencode(version.distname + ' ' + version.distversion + ' · ' + luci_raw, true) }}">{{ version.distname }} {{ version.distversion }} · {{ luci_short }} · Airwork<span hidden class="aw-font-credit"> · {{ is_zh ? '字体' : 'Font' }} MiSans</span></span>
+{# @theme end credits #}
 	</footer>
 </main>
 
@@ -69,9 +77,11 @@
 	if (u && u.value && p) p.focus();
 	else if (u) u.focus();
 	try {
+{# @theme begin cache #}
 		sessionStorage.removeItem('airwork.nav.v1');
 		sessionStorage.removeItem('airwork.nav.scroll.v1');
 		sessionStorage.removeItem('airwork.menu.stamp');
+{# @theme end cache #}
 		sessionStorage.removeItem('airwork.telemetry');
 	} catch (e) {}
 })();

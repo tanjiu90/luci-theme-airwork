@@ -262,6 +262,10 @@ fi
 run_uci -q commit luci
 clear_luci_cache
 
-echo "luci-theme-airwork (${VERSION}) installed cleanly."
+if [ -n "$LOCAL_TAR" ]; then
+	echo "luci-theme-airwork installed cleanly from the local archive."
+else
+	echo "luci-theme-airwork (${VERSION}) installed cleanly."
+fi
 echo "Active theme: $(run_uci -q get luci.main.mediaurlbase 2>/dev/null || echo unknown)"
 echo "To uninstall and restore previous theme: run this script with --uninstall"

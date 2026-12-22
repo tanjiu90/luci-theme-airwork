@@ -1,0 +1,75 @@
+#!/bin/sh /etc/rc.common
+# F50 Pro "Obsidian Telemetry" Theme Registration & Clean Rollback Hook
+# Managed by f50pro-addon (boot_only_services).
+# - On enable/boot: verifies theme assets, registers luci.themes.F50V3, verifies UCI commit
+# - On disable: switches mediaurlbase to verified fallback, verifies UCI commit BEFORE exit 0
+#   (if UCI rollback fails, returns non-zero so f50pro-addon ABORTS file deletion!)
+
+START=96
+PREV_FILE="/etc/f50pro-theme-prev"
+THEME_PATH="/luci-static/f50v3"
+
+start() {
+	[ -f "/www${THEME_PATH}/main.css" ] || return 1
+	[ -f "/usr/share/ucode/luci/template/themes/f50v3/header.ut" ] || return 1
+	[ -f "/usr/share/ucode/luci/template/themes/f50v3/footer.ut" ] || return 1
+	[ -f "/usr/share/ucode/luci/template/themes/f50v3/sysauth.ut" ] || return 1
+	local cur cur_reg
+	cur="$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)"
+	cur_reg="$(uci -q get luci.themes.F50V3 2>/dev/null || true)"
+	if [ "$cur" = "$THEME_PATH" ] && [ "$cur_reg" = "$THEME_PATH" ]; then
+		return 0
+	fi
+	if [ -n "$cur" ] && [ "$cur" != "$THEME_PATH" ] && [ -d "/www${cur}" ] && [ ! -f "$PREV_FILE" ]; then
+		printf '%s\n' "$cur" > "$PREV_FILE" || return 1
+	fi
+	uci -q set "luci.themes.F50V3=${THEME_PATH}" || return 1
+	uci -q set "luci.main.mediaurlbase=${THEME_PATH}" || return 1
+	uci -q commit luci || return 1
+	[ "$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)" = "$THEME_PATH" ] || return 1
+	[ "$(uci -q get luci.themes.F50V3 2>/dev/null || true)" = "$THEME_PATH" ] || return 1
+	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/* 2>/dev/null || true
+	return 0
+}
+
+stop() {
+	local cur prev fallback after_base after_reg
+	cur="$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)"
+	uci -q delete luci.themes.F50V3 2>/dev/null || true
+	if [ "$cur" = "$THEME_PATH" ] || [ -z "$cur" ]; then
+		prev=""
+		[ -r "$PREV_FILE" ] && prev="$(head -n 1 "$PREV_FILE" 2>/dev/null | tr -d '\r\n')"
+		fallback=""
+		if [ -n "$prev" ] && [ "$prev" != "$THEME_PATH" ] && [ -d "/www${prev}" ]; then
+			fallback="$prev"
+		elif [ -d "/www/luci-static/aurora" ]; then
+			fallback="/luci-static/aurora"
+		elif [ -d "/www/luci-static/bootstrap" ]; then
+			fallback="/luci-static/bootstrap"
+		else
+			uci -q revert luci 2>/dev/null || true
+			return 1
+		fi
+		uci -q set "luci.main.mediaurlbase=${fallback}" || {
+			uci -q revert luci 2>/dev/null || true
+			return 1
+		}
+	fi
+	uci -q commit luci || {
+		uci -q revert luci 2>/dev/null || true
+		return 1
+	}
+	after_base="$(uci -q get luci.main.mediaurlbase 2>/dev/null || true)"
+	after_reg="$(uci -q get luci.themes.F50V3 2>/dev/null || true)"
+	[ "$after_base" != "$THEME_PATH" ] && [ -n "$after_base" ] || {
+		uci -q revert luci 2>/dev/null || true
+		return 1
+	}
+	[ -z "$after_reg" ] || {
+		uci -q revert luci 2>/dev/null || true
+		return 1
+	}
+	rm -f "$PREV_FILE" 2>/dev/null || true
+	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/* 2>/dev/null || true
+	return 0
+}

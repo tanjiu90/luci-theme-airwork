@@ -1,5 +1,5 @@
 /* ==========================================================================
- * Airwork Centered Login Screen (v1.0.0)
+ * Airwork Centered Login Screen (v2.0.0)
  * Pure solid surfaces, zero gradients, >=3:1 input borders, rem type scale.
  * ========================================================================== */
 
@@ -221,6 +221,21 @@ body {
 }
 
 @media (max-width: 767px) {
+  .aw-login-topbar {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: 16px;
+  }
+  .aw-login-stage {
+    justify-content: flex-start;
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+  }
+  .aw-login-card {
+    margin-top: auto;
+  }
+  .aw-login-foot {
+    margin-bottom: auto;
+  }
   .aw-theme-seg {
     min-height: 50px;
     gap: 6px;

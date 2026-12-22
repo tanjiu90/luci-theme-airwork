@@ -1,11 +1,13 @@
+/* @style begin stylesheet-info */
 /* ==========================================================================
- * Airwork Master LuCI Theme Stylesheet (main.css v1.0.0)
+ * Airwork Master LuCI Theme Stylesheet (main.css v2.0.0)
  * 1. Global rem Typography, Accessible Focus & Forced-Colors, Overflow Hygiene
- * 2. Adaptive Fixed Floating Sidebar (Dual Rail / Single / Tablet / Mobile Tabbar)
+ * 2. Adaptive Fixed Floating Sidebar (Collapsible Sidebar / Mobile Tabbar)
  * 3. 3-Tier Navigation + Scheme A1 Realtime Toolbar + Scheme B1 Vertical Rail
  * 4. Native OpenWrt 23.05 / 24.10 / 25.12+ LuCI Restyling + Accessible Headings
  * 5. Firewall Nftables / OpenClash / Tailscale Semantic Bridge & WCAG Inputs
  * ========================================================================== */
+/* @style end stylesheet-info */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -76,9 +78,9 @@ code, pre, kbd, samp, tt,
 .aw-mono,
 #syslog,
 .mud-term,
-.mud-out,
-.f50k-log,
-.f50v-log {
+/* @style begin terminal-selectors */
+.mud-out {
+/* @style end terminal-selectors */
   font-family: var(--aw-font-mono);
 }
 
@@ -141,8 +143,7 @@ summary:focus-visible,
 .aw-sider-nav::-webkit-scrollbar-track,
 #syslog::-webkit-scrollbar-track,
 #command-output > textarea::-webkit-scrollbar-track,
-.f50v-log::-webkit-scrollbar-track,
-.f50k-log::-webkit-scrollbar-track,
+/* @style slot log-tracks */
 .mud-sms .mud-convs::-webkit-scrollbar-track,
 .mud-sms .mud-msgs::-webkit-scrollbar-track {
   margin: 4px 0;
@@ -158,10 +159,30 @@ summary:focus-visible,
   caret-color: #ACBBFF !important;
 }
 
+/* @style begin surface-curves */
 @supports (corner-shape: superellipse(1.5)) {
-  .aw-rail,
+  /* Apply the same curve to the shell, inset and painted edge cells.
+     Keep pill actions, status dots, progress tracks and switches circular. */
+  :where(#view, #view > div:has(> ul.cbi-tabmenu, > .cbi-section-node), .cbi-map, .cbi-section-card, .aw-workspace, #content_syslog),
+  body[data-page="admin-system-crontab"] #view > p:has(> textarea),
+  body[data-page="admin-status-overview"] #view > .cbi-section > div:not(.cbi-title):last-child,
+  body[data-page^="admin-status-realtime"] :is(div[style*="height:300px"], div[style*="height: 300px"]),
+  :where(.aw-obs-scroll, .table, .aw-table-wrap, .aw-table-scroll),
+  :where(.table.cbi-section-table .tr:not(.table-titles):not(.placeholder)),
+  :where(.table, .aw-table-scroll) :is(tr, .tr) > :is(:first-child, :last-child),
+  :where(.table, .td.cbi-section-actions, .control-group) :is(.btn, .cbi-button),
+  :where(.ifacebox, .ifacebox-head, .ifacebadge, .zonebadge, .alert-message, .aw-dns-oc-banner),
+  :where(.aw-log-toolbar, .aw-log-box, #syslog, .cm-editor, .cm-scroller, .cm-gutters),
+  :where(.aw-sys-copy, .aw-cmdk-row, .aw-ts-empty, .aw-toast, .aw-callout, .aw-icon-box),
+  :where(.cbi-tooltip, .cbi-section-error, .cbi-filebrowser, .cbi-dropdown:not(.btn), ul.dropdown),
+  :where(.cbi-tabmenu, .tabs, .aw-nft-cats, .aw-nft-cat-btn, .aw-nft-toggle, .aw-quick-seg-btn),
+  :where(.aw-input, .aw-select, .aw-textarea, .aw-btn--sm, .aw-radio-generation),
+  :where(#maincontent, #modal_overlay, dialog) :is(select, textarea, input:not([type]),
+    input[type="text"], input[type="password"], input[type="number"], input[type="email"],
+    input[type="url"], input[type="tel"], input[type="date"], input[type="time"], input[type="file"]),
+  #tab.oc, .oc :where(.card, .announcement-card, .status-card, .main-card, .developer-container, .oc-tabmenu, .oc-tab,
+    .sub-card, .stats-section, .myip-content-grid, .myip-ip-section, .myip-check-section, .myip-card-item),
   .aw-sider,
-  #view > .cbi-map.aw-map-tabbed-card,
   .cbi-section,
   .aw-sys-shell,
   .mud-sec,
@@ -212,112 +233,29 @@ summary:focus-visible,
     corner-shape: superellipse(1.5);
   }
 }
+/* @style end surface-curves */
 
+/* @style begin navigation-shell */
 /* ==========================================================================
- * 1. Adaptive Fixed App Shell (Airwork Floating Rail + Floating Sider)
+ * 1. Shared navigation and workspace
  * ========================================================================== */
 .aw-shell {
+  --aw-shell-inset: 0px;
+  --aw-gutter: 12px;
+  --aw-selected: color-mix(in srgb, var(--aw-accent-strong) 12%, var(--aw-surface-group));
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
   background: var(--aw-bg);
 }
 
-/* L1a: Floating Icon Rail (>=1536px dual rail & 768-1023px tablet rail) */
-.aw-rail {
-  position: fixed;
-  top: var(--aw-shell-gap);
-  left: var(--aw-shell-gap);
-  bottom: var(--aw-shell-gap);
-  width: var(--aw-rail-w);
-  border-radius: var(--r-shell);
-  background: var(--aw-surface-group);
-  border: 1px solid var(--aw-border-subtle);
-  box-shadow: var(--aw-shadow-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 10px 0;
-  gap: 8px;
-  overflow: hidden;
-  z-index: 40;
-}
-.aw-rail-brand {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--r-pill);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  text-decoration: none;
-}
-.aw-rail-brand img { display: block; border-radius: 10px; }
-.aw-tablet-drawer-btn { display: none; }
-.aw-rail-nav {
-  flex: 1 1 auto;
-  width: 100%;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-}
-.aw-rail-foot {
-  padding-top: 6px;
-  border-top: 1px solid var(--aw-border-subtle);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.aw-rail-btn {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--r-pill);
-  border: 0;
-  background: transparent;
-  color: var(--aw-text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background-color 0.16s var(--ease-std), color 0.16s var(--ease-std);
-}
-.aw-rail-btn:hover {
-  background: var(--aw-card);
-  color: var(--aw-text);
-  text-decoration: none;
-}
-.aw-rail-btn:active {
-  background: var(--aw-inset-hover);
-  transform: scale(0.95);
-}
-.aw-rail-btn.is-active {
-  background: var(--aw-accent);
-  color: var(--aw-on-accent);
-}
-.aw-rail-btn.is-active:active {
-  filter: brightness(0.92);
-}
-.aw-rail-btn svg { width: 18px; height: 18px; display: block; }
-.aw-rail-btn.aw-tablet-drawer-btn { display: none; }
-@media (min-width: 1536px) {
-  .aw-sider .aw-brand-mark { display: none; }
-}
-
-/* L1b: Fixed Floating Text Sidebar (12-Module IA) */
+/* Shared sidebar and mobile drawer navigation */
 .aw-sider {
   position: fixed;
-  top: var(--aw-shell-gap);
-  left: calc(var(--aw-shell-gap) * 2 + var(--aw-rail-w));
-  bottom: var(--aw-shell-gap);
-  width: var(--aw-sider-w);
-  border-radius: var(--r-shell);
+  inset: var(--aw-shell-inset) auto var(--aw-shell-inset) var(--aw-shell-inset);
+  width: var(--aw-nav-space);
   background: var(--aw-surface-group);
-  border: 1px solid var(--aw-border-subtle);
-  box-shadow: var(--aw-shadow-sm);
+  border-right: 1px solid var(--aw-border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -325,12 +263,11 @@ summary:focus-visible,
 }
 
 .aw-sider-brand {
-  min-height: 60px;
-  padding: 10px 18px;
+  height: var(--aw-header-h);
+  padding: 0 9px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  background: var(--aw-chrome);
   border-bottom: 1px solid var(--aw-border-subtle);
   flex-shrink: 0;
 }
@@ -342,6 +279,7 @@ summary:focus-visible,
   text-decoration: none;
 }
 .aw-brand-link:hover { text-decoration: none; }
+.aw-sider .aw-brand-link { flex: 1; gap: 12px; }
 .aw-brand-mark {
   width: 32px;
   height: 32px;
@@ -350,6 +288,9 @@ summary:focus-visible,
   flex-shrink: 0;
 }
 .aw-brand-mark img { display: block; border-radius: 9px; }
+/* The 40-unit SVG includes a 2-unit transparent margin on each side. */
+.aw-sider .aw-brand-mark,
+.aw-sider .aw-brand-mark img { width: 40px; height: 40px; }
 .aw-brand-copy {
   display: flex;
   flex-direction: column;
@@ -357,7 +298,7 @@ summary:focus-visible,
   line-height: 1.2;
 }
 .aw-brand-name {
-  font-size: var(--fs-lg);
+  font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--aw-text);
@@ -367,13 +308,16 @@ summary:focus-visible,
 }
 .aw-brand-cap {
   margin-top: 2px;
-  font-size: var(--fs-2xs);
+  font-size: .875rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-transform: uppercase;
   color: var(--aw-text-3);
 }
 
+/* @style end navigation-shell */
 .aw-sider-nav {
   flex: 1 1 auto;
   overflow-y: auto;
@@ -384,6 +328,7 @@ summary:focus-visible,
 }
 
 .aw-nav-group { display: flex; flex-direction: column; gap: 3px; }
+/* @style begin sidebar-items */
 .aw-nav-group-label {
   padding: 2px 12px 4px;
   font-size: var(--fs-2xs);
@@ -402,21 +347,22 @@ summary:focus-visible,
   gap: 2px;
 }
 
-/* L1 Sidebar Pill Item (38px min-height, solid white active pill + 5px right dot) */
+/* Reserve badges for actual notifications. The selected row has a tinted background. */
 .aw-nav-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  padding: 7px 12px;
-  border-radius: var(--r-pill);
-  color: var(--aw-text-2);
-  font-size: var(--fs-md);
-  font-weight: 500;
+  gap: 12px;
+  min-height: 44px;
+  padding: 7px 14px;
+  border-radius: 12px;
+  color: var(--aw-text);
+  font-size: var(--fs-body);
+  font-weight: 400;
   text-decoration: none;
   transition: background-color 0.16s var(--ease-std), color 0.16s var(--ease-std), transform 0.12s var(--ease-emph);
 }
+/* @style end sidebar-items */
 .aw-nav-item:hover {
   background: var(--hover-faint);
   color: var(--aw-text);
@@ -431,36 +377,23 @@ summary:focus-visible,
   outline-offset: 2px;
   box-shadow: var(--aw-focus-ring);
 }
+/* @style begin active-item */
 .aw-nav-item.is-active {
-  background: var(--aw-card);
+  background: var(--aw-selected, var(--aw-accent-soft));
   color: var(--aw-text);
-  font-weight: 600;
-  box-shadow: var(--aw-shadow-sm);
-}
-.aw-nav-item.is-active:focus-visible {
-  outline: 2px solid var(--aw-focus);
-  outline-offset: 2px;
-  box-shadow: var(--aw-shadow-sm), var(--aw-focus-ring);
-}
-.aw-nav-item.is-active::after {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--aw-accent);
-  margin-left: auto;
-  flex-shrink: 0;
+  font-weight: 500;
 }
 .aw-nav-ico {
-  width: 18px;
-  height: 18px;
+  color: var(--aw-accent-strong);
+  width: 19px;
+  height: 19px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
-.aw-nav-ico svg { width: 16px; height: 16px; display: block; }
-.aw-nav-item.is-active .aw-nav-ico { color: var(--aw-accent-strong); }
+.aw-nav-ico svg { width: 100%; height: 100%; display: block; }
+/* @style end active-item */
 .aw-nav-badge {
   display: inline-flex;
   align-items: center;
@@ -480,24 +413,7 @@ summary:focus-visible,
 .aw-nav-item .aw-nav-badge {
   margin-left: auto;
 }
-.aw-nav-item.is-active.has-unread::after {
-  display: none;
-}
-.aw-nav-item.is-active.has-updates::after {
-  display: none;
-}
-.aw-rail-btn .aw-nav-badge {
-  position: absolute;
-  top: -3px;
-  right: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  box-shadow: 0 0 0 2px var(--aw-surface-group);
-  pointer-events: none;
-}
+/* @style slot nav-badges */
 #aw-drawer-quick .aw-nav-badge {
   min-width: 17px;
   height: 17px;
@@ -516,80 +432,81 @@ summary:focus-visible,
   text-overflow: ellipsis;
 }
 
+/* @style begin window-frame */
 .aw-sider-foot {
-  padding: 10px 14px;
-  border-top: 1px solid var(--aw-border-subtle);
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-shrink: 0;
+  flex: none;
+  padding: 6px 11px;
+  overflow: hidden;
+  border-top: 1px solid var(--aw-border-subtle);
 }
+.aw-sidebar-pin, .aw-sider-logout {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--aw-text-2);
+  text-decoration: none;
+  cursor: pointer;
+}
+.aw-sidebar-pane { opacity: 0; }
+.aw-sidebar-pin[aria-pressed="true"] .aw-sidebar-pane { opacity: 1; }
+.aw-sidebar-pin[aria-pressed="true"] svg,
+.aw-sidebar-pin:hover, .aw-sidebar-pin:focus-visible { color: var(--aw-accent-strong); }
+.aw-sider-logout:hover, .aw-sider-logout:focus-visible {
+  color: var(--aw-danger);
+  text-decoration: none;
+}
+.aw-sider-foot :is(button, a):focus-visible {
+  outline: 2px solid var(--aw-focus);
+  outline-offset: -2px;
+}
+.aw-sider-foot :is(button, a):active { opacity: 0.6; }
 .aw-sider-ver {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-sm);
   color: var(--aw-text-3);
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.aw-sider-logout {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-2xs);
-  font-weight: 500;
-  color: var(--aw-text-2);
-  background: var(--aw-card);
-  border: 1px solid var(--aw-border);
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background-color 0.14s var(--ease-std), border-color 0.14s var(--ease-std), color 0.14s var(--ease-std), transform 0.12s var(--ease-emph);
-}
-.aw-sider-logout:hover {
-  color: var(--aw-danger);
-  border-color: var(--aw-danger-border);
-  background: var(--aw-danger-soft);
-  text-decoration: none;
-}
-.aw-sider-logout:active {
-  background: var(--aw-danger-border);
-  transform: scale(0.97);
-}
 
-/* Main Column Offset for >=1536px Dual Rail + Sider */
+/* Hover previews overlay content. Only pinned navigation reserves space. */
 .aw-main {
-  margin-left: calc(var(--aw-shell-gap) * 3 + var(--aw-rail-w) + var(--aw-sider-w));
+  margin-left: var(--aw-nav-space, 0px);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: calc(100dvh - 2 * var(--aw-shell-inset));
 }
 
-/* Sticky Top Header (64px) */
+/* Keep the page title and the content below on the same horizontal grid. */
 .aw-header {
   height: var(--aw-header-h);
+  flex: none;
   position: sticky;
-  top: 0;
+  top: var(--aw-shell-inset);
   z-index: 25;
-  background: var(--aw-bg);
-  border-bottom: 1px solid var(--aw-border);
+  background: color-mix(in srgb, var(--aw-card) 48%, var(--aw-bg));
+  border-bottom: 1px solid var(--aw-border-subtle);
   display: flex;
   justify-content: center;
   width: 100%;
 }
 .aw-header-inner {
-  width: 100%;
-  max-width: calc(var(--aw-page-max) + 48px);
-  padding: 0 var(--sp-6);
-  display: flex;
+  width: min(var(--aw-page-max), 100% - 2 * var(--aw-gutter));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, min(30%, 324px)) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
+/* @style end window-frame */
 .aw-header-left {
   display: flex;
   align-items: center;
@@ -606,10 +523,12 @@ summary:focus-visible,
   min-width: 0;
   white-space: nowrap;
 }
-.aw-crumb-sec { color: var(--aw-text-2); font-weight: 500; }
-.aw-crumb-sep { color: var(--aw-text-3); font-size: var(--fs-sm); }
+/* @style begin search */
+.aw-crumb-sec, .aw-crumb-sep { display: none; }
 .aw-crumb-cur {
   color: var(--aw-text);
+  font-size: 1.25rem;
+  line-height: 1.4;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -617,21 +536,21 @@ summary:focus-visible,
 
 /* Center Search Trigger Pill */
 .aw-search-pill {
-  flex: 0 1 320px;
-  min-width: 160px;
+  min-width: 0;
   min-height: 36px;
-  padding: 5px 10px 5px 14px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--aw-border);
-  background: var(--aw-card);
+  padding: 5px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--aw-border-subtle);
+  background: var(--aw-ch-tray);
   color: var(--aw-text-2);
   display: inline-flex;
   align-items: center;
   gap: 9px;
   cursor: pointer;
-  font-size: var(--fs-sm);
+  font-size: .875rem;
   transition: border-color 0.16s var(--ease-std), color 0.16s var(--ease-std), transform 0.12s var(--ease-std);
 }
+/* @style end search */
 .aw-search-pill:hover {
   border-color: var(--aw-control-border);
   color: var(--aw-text);
@@ -646,14 +565,16 @@ summary:focus-visible,
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* @style begin telemetry */
 .aw-search-pill kbd {
   padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid var(--aw-border);
-  background: var(--aw-bg-soft);
+  background: var(--aw-card);
   color: var(--aw-text-2);
+  font-family: inherit;
   font-size: var(--fs-2xs);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -661,6 +582,7 @@ summary:focus-visible,
 .aw-header-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
   flex-shrink: 0;
 }
@@ -670,16 +592,16 @@ summary:focus-visible,
   align-items: center;
   gap: 7px;
   min-height: 30px;
-  padding: 4px 12px;
-  border-radius: var(--r-pill);
-  background: var(--aw-success-soft);
+  padding: 4px 6px;
+  border-radius: 10px;
   color: var(--aw-success);
-  font-size: var(--fs-2xs);
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
   transition: transform 0.12s var(--ease-std), opacity 0.16s var(--ease-std);
 }
+/* @style end telemetry */
 .aw-live-pill:hover { text-decoration: none; }
 .aw-live-pill:active { transform: scale(0.97); opacity: 0.88; }
 .aw-live-pill.is-info {
@@ -691,22 +613,23 @@ summary:focus-visible,
   color: var(--aw-warning);
 }
 
+/* @style begin theme-control */
 .aw-theme-seg {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   padding: 3px;
-  min-height: 34px;
-  border-radius: var(--r-pill);
-  background: var(--aw-card);
-  border: 1px solid var(--aw-border);
+  min-height: 36px;
+  border-radius: 12px;
+  background: var(--aw-ch-tray);
+  border: 1px solid var(--aw-border-subtle);
 }
 .aw-theme-seg button {
-  width: 28px;
-  height: 26px;
+  width: 31px;
+  height: 28px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-pill);
+  border-radius: 9px;
   background: transparent;
   color: var(--aw-text-2);
   display: inline-flex;
@@ -718,9 +641,11 @@ summary:focus-visible,
 .aw-theme-seg button:hover { color: var(--aw-text); }
 .aw-theme-seg button:active { transform: scale(0.94); }
 .aw-theme-seg button.is-active {
-  background: var(--aw-accent-soft);
+  background: var(--aw-card);
+  box-shadow: var(--aw-shadow-pill);
   color: var(--aw-accent-strong);
 }
+/* @style end theme-control */
 .aw-theme-mobile-btn { display: none; }
 
 /* LuCI #indicators */
@@ -750,11 +675,12 @@ summary:focus-visible,
 }
 .aw-indicators > span[data-indicator="poll-status"] { display: none; }
 
+/* @style begin content-area */
 /* Main Content Area */
 .aw-content {
   flex: 1 1 auto;
   width: 100%;
-  padding: 16px var(--sp-6) var(--sp-6);
+  padding: var(--aw-gutter);
 }
 .aw-content-inner {
   width: 100%;
@@ -790,6 +716,7 @@ summary:focus-visible,
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
+/* @style end content-area */
 .aw-subhub.has-overflow-right {
   box-shadow: inset -14px 0 10px -12px var(--aw-border-strong);
 }
@@ -815,6 +742,7 @@ summary:focus-visible,
   text-decoration: none;
   transition: color 0.16s var(--ease-std), background-color 0.16s var(--ease-std);
 }
+/* @style slot subpage-button */
 .aw-subhub-link:hover {
   color: var(--aw-text);
   text-decoration: none;
@@ -862,6 +790,7 @@ ul.cbi-tabmenu.aw-mode-docked {
   border: 1px solid var(--aw-border-subtle);
 }
 #tabmenu .tabs { margin-bottom: 0; }
+/* @style slot tab-contrast */
 #tabmenu .tabs > li,
 .cbi-tabmenu > li { margin: 0; }
 #tabmenu .tabs > li > a,
@@ -872,6 +801,9 @@ ul.cbi-tabmenu.aw-mode-docked {
   min-height: 30px;
   padding: 6px 13px;
   border-radius: var(--r-tab-item);
+  /* @style begin tab-corners */
+  corner-shape: superellipse(1.5);
+  /* @style end tab-corners */
   border: 1px solid transparent;
   font-size: var(--fs-sm);
   font-weight: 500;
@@ -895,7 +827,9 @@ ul.cbi-tabmenu.aw-mode-docked {
 .cbi-tabmenu > li.cbi-tab > a {
   background: var(--aw-card);
   color: var(--aw-text);
+  /* @style begin selected-tab */
   font-weight: 600;
+  /* @style end selected-tab */
   box-shadow: var(--aw-shadow-sm);
 }
 :root[data-theme="dark"] #tabmenu .tabs > li.active > a,
@@ -906,9 +840,11 @@ ul.cbi-tabmenu.aw-mode-docked {
   box-shadow: none;
 }
 
+/* @style begin forms-info */
 /* ==========================================================================
  * 4. Native OpenWrt LuCI Restyling
  * ========================================================================== */
+/* @style end forms-info */
 #maincontent h2 {
   margin: 0 0 12px;
   font-size: var(--fs-title);
@@ -1066,11 +1002,13 @@ body[data-page="admin-system-reboot"] #view > hr {
 #view > .cbi-map.aw-map-tabbed-card > .cbi-section > h3:first-child {
   margin-top: 0;
 }
+/* @style begin group-spacing */
 #view > .cbi-map.aw-map-tabbed-card > .cbi-section:not(#cbi-firewall-fwver):not([style*="display: none"]):not([style*="display:none"]) ~ .cbi-section:not(#cbi-firewall-fwver):not([style*="display: none"]):not([style*="display:none"]) {
   margin-top: var(--sp-4, 16px) !important;
   padding-top: var(--sp-4, 16px) !important;
   border-top: 1px solid var(--aw-border-subtle) !important;
 }
+/* @style end group-spacing */
 #view > .cbi-map.aw-map-tabbed-card > .cbi-section:last-child,
 #view > .cbi-map.aw-map-tabbed-card > .cbi-section > .cbi-section-node:last-child,
 #view > .cbi-map.aw-map-tabbed-card > .cbi-section > .cbi-section-create:last-child {
@@ -1079,6 +1017,7 @@ body[data-page="admin-system-reboot"] #view > hr {
 
 /* ---- Orthogonal Split Navigation (L3 Top Tray + L4 Left Rail + L5 Pill Chips, v2.0.10) ---- */
 /* Deep flattening of embedded tabbed sections & inner .cbi-tblsection wrappers (DHCP > 标签, DNS > DNS 记录) */
+/* @style begin nested-groups */
 .cbi-value:has(> .cbi-section > ul.cbi-tabmenu),
 .cbi-value > .cbi-section:has(> ul.cbi-tabmenu) .cbi-section-node-tabbed > [data-tab-title] > .cbi-value:has(> .cbi-section) {
   display: block !important;
@@ -1104,6 +1043,7 @@ body[data-page="admin-system-reboot"] #view > hr {
 .cbi-value > .cbi-section:has(> ul.cbi-tabmenu) .cbi-section-node-tabbed > [data-tab-title] > .cbi-value > .cbi-section > .cbi-section-descr:first-child {
   margin-top: 0;
 }
+/* @style end nested-groups */
 
 /* Uniform L3 tab tray spacing & seamless 1px hairline before L4 split area (zero vertical gap on desktop) */
 #view > .cbi-map:not(:has(> ul.cbi-tabmenu)) > .cbi-section:has(> ul.cbi-tabmenu) > ul.cbi-tabmenu {
@@ -1145,6 +1085,9 @@ body[data-page="admin-network-dns"] #view > .cbi-map > #cbi-dhcp-dnsmasq .cbi-va
   min-height: 28px;
   padding: 4px 12px;
   border-radius: var(--r-pill);
+  /* @style begin local-tab-shape */
+  corner-shape: round;
+  /* @style end local-tab-shape */
   border: 1px solid var(--aw-border-subtle);
   background: transparent;
   color: var(--aw-text-2);
@@ -1354,6 +1297,9 @@ body[data-page="admin-network-dns"] #view > .cbi-map > #cbi-dhcp-dnsmasq .cbi-va
     min-height: 30px;
     padding: 4px 12px;
     border-radius: var(--r-pill);
+    /* @style begin compact-tab-shape */
+    corner-shape: round;
+    /* @style end compact-tab-shape */
     border: 1px solid var(--aw-border-subtle);
     background: transparent;
     color: var(--aw-text-2);
@@ -1439,9 +1385,11 @@ fieldset.cbi-section { min-width: 0; }
 .cbi-section > .cbi-section-node-tabbed .cbi-tabcontainer > .cbi-section {
   margin-bottom: 0 !important;
 }
+/* @style begin tab-panels */
 .cbi-section > .cbi-section-node-tabbed .cbi-tabcontainer > .cbi-section:not([style*="display: none"]):not([style*="display:none"]) ~ .cbi-section:not([style*="display: none"]):not([style*="display:none"]) {
   margin-top: 16px !important;
 }
+/* @style end tab-panels */
 /* Nested cards inside a .cbi-section elevate cleanly to L3 Surface-First inset (never white-on-white) */
 .cbi-section .cbi-section,
 .cbi-section .mud-card {
@@ -1462,10 +1410,12 @@ fieldset.cbi-section { min-width: 0; }
   padding-top: 7px;
   line-height: 1.48;
 }
+/* @style begin field-width */
 .cbi-value-field {
   flex: 1 1 260px;
   min-width: 0;
 }
+/* @style end field-width */
 
 /* Native Inputs, Selects & Textareas (Surface-First L2 recessed controls + L3 nested elevation) */
 #maincontent input:not([type]),
@@ -1635,7 +1585,9 @@ dialog select[size]:not([size="0"]):not([size="1"]) {
 }
 /* L3 Nested Elevation: controls inside L2 soft/tinted sub-cards elevate cleanly to --aw-card while preserving WCAG 1.4.11 >=3:1 border */
 :is(#maincontent, #modal_overlay, dialog)
-  :is(.f50k-row, .vr-field, .aw-inset, .mud-data-sim, .f50a-bar, .oc .sub-card, .aw-ch-group, .k-tile, .f50k-lamp-box, .aw-log-toolbar)
+  /* @style begin inset-fields */
+  :is(.aw-inset, .mud-data-sim, .oc .sub-card, .aw-ch-group, .k-tile, .aw-log-toolbar)
+  /* @style end inset-fields */
   :is(input:not([type]), input[type="text"], input[type="password"], input[type="number"], input[type="search"], input[type="email"], input[type="url"], select, textarea:not([readonly]), .aw-hsel-btn) {
   background-color: var(--aw-card);
   border-color: var(--aw-input-border);
@@ -1704,6 +1656,7 @@ dialog input[type="radio"] {
 .control-group > .cbi-button {
   border-radius: var(--r-control);
 }
+/* @style slot password-control */
 body[data-page="admin-network-diagnostics"] #view > .cbi-map {
   background: var(--aw-card);
   border: 1px solid var(--aw-border-subtle);
@@ -1862,12 +1815,14 @@ table.table td > .cbi-button + .cbi-button,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* @style begin compact-log-tools */
 @media (max-width: 640px) {
   .aw-log-grid--dmesg,
   .aw-log-grid--syslog {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* @style end compact-log-tools */
 .aw-log-field {
   display: flex;
   flex-direction: column;
@@ -2021,6 +1976,7 @@ table.table td > .cbi-button + .cbi-button,
   box-sizing: border-box;
   margin-bottom: 0 !important;
 }
+/* @style begin cron-layout */
 body[data-page="admin-system-crontab"] #view > p:has(> textarea) {
   background: var(--aw-card);
   border: 1px solid var(--aw-border-subtle);
@@ -2029,6 +1985,7 @@ body[data-page="admin-system-crontab"] #view > p:has(> textarea) {
   margin: 0 0 var(--sp-4);
   box-shadow: var(--aw-shadow-sm);
 }
+/* @style end cron-layout */
 body[data-page="admin-system-crontab"] #view > p > textarea {
   display: block;
   width: 100% !important;
@@ -2037,6 +1994,49 @@ body[data-page="admin-system-crontab"] #view > p > textarea {
   font-size: var(--fs-sm);
   line-height: 1.55;
   margin: 0 !important;
+}
+/* @style begin package-list */
+.aw-store-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  margin-bottom: 14px;
+  border: 1px solid var(--aw-border-subtle);
+  background: var(--aw-bg-soft);
+  border-radius: var(--r-tab-tray);
+  corner-shape: superellipse(1.5);
+}
+.aw-store-filters button {
+  flex: 1 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-tab-item);
+  corner-shape: superellipse(1.5);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--aw-text-2);
+  cursor: pointer;
+}
+.aw-store-filters button:hover { color: var(--aw-link); }
+.aw-store-filters button[aria-pressed="true"] {
+  color: var(--aw-text);
+  background: var(--aw-card);
+  box-shadow: var(--aw-shadow-sm);
+  font-weight: 600;
+}
+.aw-store-filters button:focus-visible { outline: 2px solid var(--aw-link); }
+@media (max-width: 540px) {
+  .aw-store-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .aw-store-filters button { min-height: 44px; padding: 0 6px; }
 }
 body[data-page="admin-system-package-manager"] .cbi-section > .controls:not(:has(> .pager)) {
   display: grid !important;
@@ -2130,6 +2130,7 @@ body[data-page="admin-system-package-manager"] .cbi-section > .controls > .pager
   color: var(--aw-text-2);
   font-weight: 500;
 }
+/* @style end package-list */
 
 /* Native Buttons: Clean Hierarchy (Primary Pill vs Soft Secondary vs Neutral vs Danger) */
 .btn,
@@ -2197,6 +2198,30 @@ input[type="reset"]:active:not(:disabled) {
   background: var(--aw-accent-strong);
   color: var(--aw-on-accent);
 }
+/* @style begin split-action */
+/* The split action inherits input dropdown states from luci-state.css.
+   Keep the button face distinct from the popup list. */
+.cbi-dropdown.cbi-button-apply:is(:focus, :focus-visible, [open]) {
+  background: var(--aw-accent);
+  border-color: transparent;
+  color: var(--aw-on-accent);
+}
+.cbi-dropdown.cbi-button-apply:hover:not([disabled]):not([open]) {
+  background: var(--aw-accent-hover);
+  border-color: transparent;
+  color: var(--aw-on-accent);
+}
+.cbi-dropdown.cbi-button-apply:active:not([disabled]):not([open]) {
+  background: var(--aw-accent-strong);
+  color: var(--aw-on-accent);
+}
+.cbi-dropdown.cbi-button-apply[disabled] {
+  opacity: 1;
+  color: var(--aw-text-2);
+  background: var(--aw-bg-soft);
+  border-color: var(--aw-border);
+}
+/* @style end split-action */
 /* CTA Convergence: when "保存" pairs with "保存并应用", demote "保存" to secondary */
 .cbi-page-actions:has(.cbi-button-apply) .cbi-button-save,
 .cbi-section-actions:has(.cbi-button-apply) .cbi-button-save {
@@ -2429,6 +2454,7 @@ table.table tbody tr:not(.cbi-section-table-titles):hover > td {
   background: var(--aw-bg-subtle);
   margin: 8px 0;
 }
+/* @style slot hidden-tables */
 .aw-obs-scroll > .table,
 .aw-obs-scroll > table.table {
   margin: 0;
@@ -2459,6 +2485,7 @@ table.table tbody tr:not(.cbi-section-table-titles):hover > td {
   padding: 8px 12px;
 }
 
+/* @style slot report-tools */
 /* ---- Pure CSS Grid 2-Row .cbi-progressbar (Zero Text Overlap, Zero Gradient!) ---- */
 .cbi-progressbar {
   display: grid;
@@ -2509,7 +2536,33 @@ table.table tbody tr:not(.cbi-section-table-titles):hover > td {
   transition: width 0.24s var(--ease-std);
 }
 
-/* ---- status/overview Zero-Void 12-Col Apple Bento Layout ---- */
+/* @style begin status-groups */
+@media (max-width: 759px) {
+  .table.cbi-section-table .tr:not(.table-titles):not(.placeholder):last-child {
+    margin-bottom: 0;
+  }
+}
+
+/* ---- status/overview ---- */
+/* A panel inside a bordered interface box needs a second radius tier.
+   Include the border in the inset and keep the header's painted corners inside it. */
+body[data-page="admin-status-overview"] #view {
+  --aw-status-pad: 10px;
+  --aw-status-radius: calc(var(--r-inner) + var(--aw-status-pad) + 1px);
+}
+#maincontent .cbi-section :is(.network-status-table, .aw-obs-scroll, .table) + h3 {
+  margin-top: var(--sp-4);
+}
+#maincontent .cbi-section :is(.aw-obs-scroll, .table):has(+ h3) {
+  margin-bottom: 0;
+}
+#maincontent .cbi-section h3 + :is(.aw-obs-scroll, .table) {
+  margin-top: 0;
+}
+body[data-page="admin-status-overview"] #view > .cbi-section > div:last-child > .network-status-table:not(:empty) + :is(.table, .aw-obs-scroll) {
+  margin-top: 12px;
+}
+/* @style end status-groups */
 body[data-page="admin-status-overview"] .network-status-table {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
@@ -2517,6 +2570,9 @@ body[data-page="admin-status-overview"] .network-status-table {
   width: 100%;
 }
 body[data-page="admin-status-overview"] .network-status-table > .ifacebox {
+  /* @style begin network-frame */
+  --aw-iface-radius: var(--aw-status-radius);
+  /* @style end network-frame */
   width: 100% !important;
   max-width: none !important;
   min-width: 0 !important;
@@ -2535,7 +2591,9 @@ body[data-page="admin-status-overview"] .network-status-table > .ifacebox > .ifa
   flex-wrap: wrap !important;
   align-items: stretch !important;
   gap: 12px 20px !important;
-  padding: 12px 14px !important;
+  /* @style begin network-inset */
+  padding: var(--aw-status-pad) !important;
+  /* @style end network-inset */
   font-size: var(--fs-xs) !important;
 }
 body[data-page="admin-status-overview"] .network-status-table > .ifacebox > .ifacebox-body > span {
@@ -2917,10 +2975,13 @@ body[data-page="admin-status-overview"] #view > .cbi-section:not([style*="displa
   flex-direction: column;
   justify-content: center;
   gap: 10px;
-  padding: 12px;
+  /* @style begin port-frame */
+  padding: var(--aw-status-pad);
   background: var(--aw-bg-subtle);
   border: 1px solid var(--aw-border-subtle);
-  border-radius: var(--r-inner);
+  border-radius: var(--aw-status-radius);
+  --aw-iface-radius: var(--r-inner);
+  /* @style end port-frame */
 }
 body[data-page="admin-status-overview"] #view > .cbi-section:not([style*="display: none"]):not([style*="display:none"]):has(> div:not(.cbi-title):not([style*="display: none"]):not([style*="display:none"]) .ifacebox):not(:has(.network-status-table)):not(:has(table)):not(:has(.cbi-progressbar)) > div:not(.cbi-title):last-child > div[style*="grid-template-columns"] {
   width: 100% !important;
@@ -3053,7 +3114,9 @@ body[data-page^="admin-status-realtime"] .aw-workspace {
   border: 1px solid var(--aw-border-subtle);
   border-radius: var(--r-panel);
   padding: var(--aw-panel-pad);
+  /* @style begin realtime-spacing */
   margin: 0 0 var(--sp-4);
+  /* @style end realtime-spacing */
   box-shadow: var(--aw-shadow-sm);
 }
 body[data-page^="admin-status-realtime"] .aw-workspace > #tabmenu {
@@ -3141,6 +3204,7 @@ body[data-page^="admin-status-realtime"] .cbi-section > .right {
 body[data-page^="admin-status-realtime"] .cbi-section > .table {
   box-shadow: none;
 }
+/* @style slot realtime-plots */
 body[data-page^="admin-status-realtime"] #settings-row {
   gap: 10px;
   align-items: center;
@@ -3231,7 +3295,9 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
   border-top-color: var(--aw-chart-3);
 }
 
-/* LuCI Page Actions: docked cleanly inside card footer (.aw-actions-docked) or frameless fallback */
+/* @style begin action-info */
+/* Page-wide save actions stay in the view. Section actions remain local. */
+/* @style end action-info */
 .cbi-page-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3255,6 +3321,7 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
   box-shadow: none !important;
 }
 
+/* @style slot docked-layout */
 /* LuCI Alerts */
 .alert-message {
   padding: 12px 16px;
@@ -3273,6 +3340,51 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
 .alert-message h4 { margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 600; }
 .alert-message p { margin: 0; }
 
+/* @style begin status-notifications */
+/* The plugin loads its own fixed-size tiles after the theme on both status pages. */
+#view #mwan3-service-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+#view #mwan3-service-status > .alert-message {
+  display: block;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-inner);
+  overflow-wrap: anywhere;
+}
+
+/* LuCI inserts upgrade notices above the workspace, outside .cbi-section. */
+#maincontent > .alert-message.notice:has(a[href$="/system/attendedsysupgrade"]):has(table.table) {
+  gap: 12px;
+  padding: var(--aw-panel-pad);
+  margin-bottom: var(--sp-4);
+  border-color: var(--aw-border-subtle);
+  border-radius: var(--r-panel);
+  corner-shape: superellipse(1.5);
+  box-shadow: var(--aw-shadow-sm);
+}
+#maincontent > .alert-message.notice:has(a[href$="/system/attendedsysupgrade"]) > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  #maincontent > .alert-message.notice:has(a[href$="/system/attendedsysupgrade"]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #maincontent > .alert-message.notice:has(a[href$="/system/attendedsysupgrade"]) .table {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* @style end status-notifications */
 /* OpenClash DNS Takeover Banner on admin/network/dns */
 .aw-dns-oc-banner {
   display: flex;
@@ -3345,11 +3457,15 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
   padding: 20px;
   transition: opacity 0.16s ease, visibility 0.16s ease;
 }
+/* @style begin dialog */
 #modal_overlay > .modal {
   width: min(520px, 100%);
-  max-height: 86vh;
-  max-height: 86dvh;
-  overflow-y: auto;
+  min-width: 0;
+  max-height: min(90vh, 100%);
+  max-height: min(90dvh, 100%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
   padding: 16px 20px;
   border-radius: var(--r-dialog);
   border: 1px solid var(--aw-border);
@@ -3357,6 +3473,65 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
   color: var(--aw-text);
   box-shadow: var(--aw-shadow-modal);
 }
+/* LuCI reuses this node. Wireless and Travelmate set inline max-height:none
+ * while scanning. Keep the cap even when the scan dialog is reused. */
+#modal_overlay > .modal:not(.cbi-modal):is([style*="max-height: none" i], [style*="max-height:none" i]) {
+  max-height: min(90vh, 100%) !important;
+  max-height: min(90dvh, 100%) !important;
+}
+#modal_overlay > .modal:not(.cbi-modal):has(> :where(table, #trm-scan, pre, ul)) {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+}
+#modal_overlay > .modal:not(.cbi-modal):has(> table) {
+  width: min(1160px, 100%);
+}
+#modal_overlay > .modal:not(.cbi-modal) > :is(h4, .right, p) {
+  flex: none;
+  margin-block: 0 12px;
+}
+#modal_overlay > .modal:not(.cbi-modal) > h4 {
+  font-size: var(--fs-h2);
+  line-height: 1.4;
+}
+#modal_overlay > .modal:not(.cbi-modal) > .right:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+#modal_overlay > .modal:not(.cbi-modal) > :is(table, #trm-scan, pre, ul) {
+  min-height: 4rem;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+/* A block scrollport around the table's anonymous row group keeps all
+ * columns aligned without moving any nodes owned by cbi_update_table(). */
+#modal_overlay > .modal:not(.cbi-modal) > table {
+  display: block;
+  scroll-padding-top: 3rem;
+}
+#modal_overlay > .modal:not(.cbi-modal) > table .table-titles > th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--aw-table-head);
+}
+@media (max-width: 767px), (max-height: 480px) {
+  #modal_overlay { padding: 8px; }
+  #modal_overlay > .modal:not(.cbi-modal) {
+    padding: 12px;
+    max-width: 100% !important;
+    border-radius: var(--r-data-table);
+  }
+}
+/* @style end dialog */
 /* In-place Right Slide-Over Drawer for LuCI CBI entity modals (Interfaces/Devices/Wireless/Firewall)
  * Preserves #modal_overlay > .modal.cbi-modal > .cbi-map DOM hierarchy 100% intact! */
 #modal_overlay:has(> .modal.cbi-modal) {
@@ -3374,6 +3549,74 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
   border-bottom: 0;
   padding: 20px 24px 28px;
 }
+/* @style begin editor-actions */
+/* Keep native LuCI actions outside the scrolling form, including when a
+ * nested editor temporarily hides the previous map. */
+#modal_overlay > .modal.cbi-modal:has(> :is(.cbi-map, ul)):has(> :is(.button-row, .right)) {
+  --aw-editor-inset: clamp(16px, 3vw, 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+#modal_overlay > .cbi-modal:has(> :is(.button-row, .right)) > h4 {
+  flex: none;
+  max-height: 25%;
+  overflow: auto;
+  margin: 0;
+  padding: 16px var(--aw-editor-inset, 16px);
+  font-size: var(--fs-h2);
+  line-height: 1.4;
+  border-bottom: 1px solid var(--aw-border-subtle);
+}
+#modal_overlay > .cbi-modal:has(> :is(.button-row, .right)) > :is(.cbi-map, ul):not(.hidden) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px var(--aw-editor-inset);
+  scroll-padding-block: 16px;
+}
+#modal_overlay > .cbi-modal:has(> ul) > p {
+  margin: 12px var(--aw-editor-inset, 16px) 0;
+  max-height: 22%;
+  overflow: auto;
+}
+#modal_overlay > .cbi-modal:has(> :is(.cbi-map, ul)) > :is(.button-row, .right) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px var(--aw-editor-inset);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--aw-border);
+  background: var(--aw-modal);
+}
+#modal_overlay > .cbi-modal > :is(.button-row, .right) > button {
+  min-width: 88px;
+  min-height: 38px;
+  margin: 0;
+}
+@media (max-width: 767px) {
+  #modal_overlay > .cbi-modal > :is(.button-row, .right) > button {
+    flex: 1;
+    min-height: 44px;
+  }
+}
+/* Remaining centered forms may have several independent content blocks.
+ * Keep actions reachable without changing LuCI's own element hierarchy. */
+#modal_overlay > .modal:not(.cbi-modal) > :is(.right, .button-row):last-child:has(:is(.btn, .cbi-button, button)) {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--aw-modal);
+}
+#modal_overlay > .modal:not(.cbi-modal) {
+  scroll-padding-bottom: 5rem;
+}
+/* @style end editor-actions */
 #modal_overlay > .modal.cbi-modal .cbi-value {
   flex-direction: column;
   gap: 6px;
@@ -3422,11 +3665,12 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
   opacity: 1;
   visibility: visible;
 }
+/* @style begin interfaces */
 .ifacebox {
   display: inline-flex;
   flex-direction: column;
   border: 1px solid var(--aw-border);
-  border-radius: var(--r-control);
+  border-radius: var(--aw-iface-radius, var(--r-control));
   overflow: visible;
   background: var(--aw-card);
   margin: 0 8px 6px 0;
@@ -3437,10 +3681,14 @@ body[data-page^="admin-status-realtime"] .table .tr:has(#lb_otr_cur) [style*="bo
   background: var(--aw-table-head);
   font-size: var(--fs-2xs);
   font-weight: 600;
-  border-bottom: 1px solid var(--aw-border);
-  border-radius: calc(var(--r-control) - 1px) calc(var(--r-control) - 1px) 0 0;
+  box-shadow: inset 0 -1px var(--aw-border);
+}
+.ifacebox > .ifacebox-head:first-child {
+  --aw-iface-head-radius: calc(var(--aw-iface-radius, var(--r-control)) - 1px);
+  border-radius: var(--aw-iface-head-radius) var(--aw-iface-head-radius) 0 0;
 }
 .ifacebox-head[style*="background"] { color: #141A33; }
+/* @style end interfaces */
 .ifacebox-body {
   padding: 6px 10px;
   font-size: var(--fs-2xs);
@@ -3537,10 +3785,18 @@ dialog.aw-drawer[open] { display: block; }
   border-bottom: 1px solid var(--aw-border);
 }
 .aw-drawer-quick {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.65rem), 1fr));
   gap: 6px;
   padding: 10px 12px 4px;
+}
+.aw-drawer-quick > a.aw-btn {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 4px;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .aw-drawer-quick:empty { display: none; }
 .aw-drawer-foot {
@@ -3618,18 +3874,22 @@ dialog.aw-cmdk-dialog[open] {
 .aw-cmdk-empty { padding: 24px 12px; text-align: center; color: var(--aw-text-3); font-size: var(--fs-sm); }
 
 /* Mobile Floating 5-Item Pill Tabbar (<768px) */
+/* @style begin tab-bar */
+:root { --aw-tabbar-h: 58px; }
 .aw-mobile-tabbar {
   display: none;
   position: fixed;
   left: 12px;
   right: 12px;
+  max-width: 460px;
+  margin-inline: auto;
   bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  min-height: 58px;
+  min-height: var(--aw-tabbar-h);
   padding: 5px;
   border-radius: var(--r-pill);
   background: var(--aw-card);
   border: 1px solid var(--aw-border);
-  box-shadow: var(--aw-shadow-flyout);
+  box-shadow: 0 3px 16px rgb(12 24 43 / 12%);
   z-index: 60;
   overflow: hidden;
   isolation: isolate;
@@ -3637,6 +3897,21 @@ dialog.aw-cmdk-dialog[open] {
   justify-content: space-around;
   gap: 2px;
 }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .aw-mobile-tabbar {
+    background: color-mix(in srgb, var(--aw-card) 88%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .aw-mobile-tabbar {
+    background: var(--aw-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* @style end tab-bar */
 body.aw-kbd-open .aw-mobile-tabbar { display: none !important; }
 .aw-mtab {
   flex: 1 1 0;
@@ -3672,16 +3947,30 @@ body.aw-kbd-open .aw-mobile-tabbar { display: none !important; }
   background: var(--aw-inset-hover);
   transform: scale(0.96);
 }
-.aw-mtab svg { width: 17px; height: 17px; display: block; }
+/* @style begin tab-icon */
+.aw-mtab svg { width: 20px; height: 20px; display: block; }
+/* @style end tab-icon */
 .aw-mtab.is-active {
   background: var(--aw-accent-soft);
   color: var(--aw-accent-strong);
   font-weight: 600;
 }
+.aw-mtab > span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+@media (max-width: 480px) {
+  /* The menu uses English labels for every non-Chinese locale. */
+  .aw-mtab:not(:lang(zh)) {
+    flex-basis: auto;
+    min-width: 44px;
+    padding-inline: 2px;
+    font-size: min(var(--fs-2xs), 4.375vw);
+  }
+}
 
+/* @style begin extensions */
 /* ==========================================================================
  * 6. Progressive Hover Select, Nftables, OpenClash & Tailscale Views Bridge
  * ========================================================================== */
+/* @style end extensions */
 #maincontent select.aw-hsel-native,
 #modal_overlay select.aw-hsel-native,
 dialog select.aw-hsel-native,
@@ -3904,16 +4193,12 @@ table.cbi-section-table td .aw-hsel {
   min-width: 0;
   max-width: 100%;
 }
-.f50k-row .aw-hsel--full > .aw-hsel-btn,
-.f50k-lamp-box .aw-hsel--full > .aw-hsel-btn,
-.vr-field .aw-hsel--full > .aw-hsel-btn,
+/* @style slot addon-selectors */
 .aw-inset .aw-hsel > .aw-hsel-btn,
 .aw-dialog-foot .aw-hsel > .aw-hsel-btn {
   background-color: var(--aw-card);
 }
-.f50k-color-sel-wrap > .aw-hsel > .aw-hsel-btn {
-  padding-left: 28px !important;
-}
+/* @style slot color-picker */
 @media (min-width: 768px) {
   #maincontent .mud-fwd .mud-fwd-field > .aw-hsel > .aw-hsel-btn {
     min-height: 38px;
@@ -3995,12 +4280,14 @@ table.cbi-section-table td .aw-hsel {
     transition: none !important;
   }
 }
+/* @style begin forwarding */
 @media (forced-colors: active) {
   .aw-hsel-btn,
   .aw-hsel-menu {
     border: 1px solid CanvasText;
   }
 }
+/* @style end forwarding */
 /* ---- Firewall Nftables Structured Workbench (.aw-nft-*) ---- */
 .aw-nft-table-head-hidden {
   display: none !important;
@@ -4270,6 +4557,7 @@ table.cbi-section-table td .aw-hsel {
   color: var(--aw-text-2);
   padding: 24px 16px !important;
 }
+/* @style slot device-cards */
 /* OpenClash Bridge (Strict Semantic Decoupling: --success-color != --accent!) */
 html .oc {
   --bg-white: var(--aw-card) !important;
@@ -4294,7 +4582,9 @@ html .oc {
   --radius-sm: 6px !important;
   --radius-md: 10px !important;
   --radius-lg: 24px !important;
-  font-family: "Alibaba PuHuiTi UI", "Twemoji Mozilla", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  /* @style begin plugin-font */
+  font-family: var(--aw-font), "Twemoji Mozilla" !important;
+  /* @style end plugin-font */
 }
 /* Un-box redundant OpenWrt .cbi-section & .cbi-value containers when OpenClash renders its own cards */
 fieldset.cbi-section:has(.oc .main-card, .oc .announcement-card, .oc .myip-content-grid, .oc .developer-container),
@@ -4889,6 +5179,52 @@ html body[data-page^="admin-services-openclash"] #cbi-table-table.aw-oc-actions-
 html body[data-page^="admin-services-openclash"] .cbi-section:has(> .aw-oc-actions-docked) {
   padding-bottom: 14px !important;
 }
+/* @style begin apply-bar */
+/* Whole-page save bars must remain above the mobile navigation pill. */
+#view > .cbi-page-actions:has(.cbi-button-save, .cbi-button-apply),
+html body[data-page^="admin-services-openclash"] .cbi-map > #cbi-table-table:has(input[id$=".Commit"], input[id$=".Apply"]) {
+  position: sticky;
+  bottom: var(--aw-actions-bottom, 12px);
+  z-index: 20;
+  padding: 10px 14px !important;
+  border: 1px solid var(--aw-border-subtle) !important;
+  border-radius: var(--r-panel) !important;
+  corner-shape: superellipse(1.5);
+  background: var(--aw-card) !important;
+  box-shadow: var(--aw-shadow) !important;
+}
+@media (max-width: 767px) {
+  body:not(.aw-kbd-open) {
+    --aw-actions-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+  html:has(#view > .cbi-page-actions, .cbi-map > #cbi-table-table) {
+    scroll-padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px));
+  }
+  #view > .cbi-page-actions:has(.cbi-button-save, .cbi-button-apply) {
+    gap: 6px;
+    padding: 8px !important;
+  }
+}
+/* @style end apply-bar */
+/* OpenClash positions the quick tour and help as a single fixed stack.
+ * Older builds have a lone help button. The log and merge controls reuse
+ * the button class but are anchored inside their own panels. */
+body[data-page^="admin-services-openclash"] :is(.oc-float-stack, #usage-help-float:not(.oc-float-stack *)) {
+  right: calc(var(--aw-oc-edge, 24px) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--aw-oc-edge, 24px) + env(safe-area-inset-bottom, 0px) + var(--aw-oc-nav, 0px) + var(--aw-oc-save, 0px));
+  z-index: 19; /* Below sticky actions and the tab bar. */
+}
+body[data-page^="admin-services-openclash"]:has(
+  #view > .cbi-page-actions :is(.cbi-button-save, .cbi-button-apply),
+  #cbi-table-table :is(input[id$=".Commit"], input[id$=".Apply"])) {
+  --aw-oc-save: 76px;
+}
+@media (max-width: 767px) {
+  body[data-page^="admin-services-openclash"] { --aw-oc-edge: 12px; }
+  body[data-page^="admin-services-openclash"]:not(.aw-kbd-open):has(.aw-mobile-tabbar:not(:empty)) {
+    --aw-oc-nav: calc(var(--aw-tabbar-h) + var(--aw-shell-gap));
+  }
+}
 body[data-page^="admin-services-openclash"] #cbi-table-table:has(input[id$=".Commit"], input[id$=".Apply"]) > table.oc-cbi-table,
 body[data-page^="admin-services-openclash"] .aw-oc-actions-docked > table.oc-cbi-table,
 body[data-page^="admin-services-openclash"] #cbi-provider_file_manage #cbi-table-table > table.oc-cbi-table {
@@ -5229,6 +5565,7 @@ html body[data-page^="admin-services-openclash"] #cbi-openclash-config_subscribe
   line-height: 1.45;
   resize: vertical;
 }
+/* @style begin mask */
 html body[data-page^="admin-services-openclash"] #cbi-openclash-config_subscribe td[data-name="address"]:not(.is-revealed) textarea.aw-oc-sub-raw {
   position: absolute !important;
   width: 1px !important;
@@ -5242,6 +5579,7 @@ html body[data-page^="admin-services-openclash"] #cbi-openclash-config_subscribe
   overflow: hidden !important;
   clip: rect(0 0 0 0) !important;
 }
+/* @style end mask */
 html body[data-page^="admin-services-openclash"] #cbi-openclash-config_subscribe td[data-name="address"].is-revealed .aw-oc-sub-mask {
   margin-bottom: 6px;
 }
@@ -5310,6 +5648,7 @@ dialog.aw-oc-edit-dialog {
   font-size: var(--fs-sm);
   color: var(--aw-text-2);
 }
+/* @style begin edit-frame */
 .aw-oc-edit-frame {
   display: block;
   width: 100%;
@@ -5318,7 +5657,6 @@ dialog.aw-oc-edit-dialog {
   border: 0;
   background: var(--aw-card);
 }
-html.aw-embed-modal .aw-rail,
 html.aw-embed-modal .aw-sider,
 html.aw-embed-modal .aw-header,
 html.aw-embed-modal .aw-footer,
@@ -5332,6 +5670,7 @@ html.aw-embed-modal .oc #tab-header,
 html.aw-embed-modal .cbi-map-descr {
   display: none !important;
 }
+/* @style end edit-frame */
 html.aw-embed-modal body,
 html.aw-embed-modal .aw-shell {
   background: var(--aw-card) !important;
@@ -5583,62 +5922,111 @@ html[data-darkmode="true"] .oc #tab-header ul.oc-tabmenu li.oc-tab-disabled a,
   color: var(--aw-text-2) !important;
 }
 
+/* @style slot wireless */
+/* @style slot addon-layout */
+/* @style begin navigation-breakpoints */
 /* ==========================================================================
- * 7. Adaptive Single / Dual Sidebar Responsive Breakpoints
- *    >=1536px:   Rail 56 + Sider 224 (316px offset)
- *    1280-1535:  Single Floating Sider 208px (232px offset -> 1048-1303px main!)
- *    1024-1279:  Compact Sider 184px (204px offset -> 820-1075px main!)
- *    768-1023:   Tablet Rail 56px + click overlay drawer (76px offset)
- *    <768px:     Full width + 5-item Mobile Bottom Pill Tabbar
+ * 7. Adaptive navigation
  * ========================================================================== */
-@media (max-width: 1535px) and (min-width: 1280px) {
-  .aw-rail { display: none; }
-  .aw-sider {
-    left: 12px;
-    width: 208px;
-    border-radius: 28px;
+@media (min-width: 768px) {
+  html:not(.aw-embed-modal) {
+    scroll-padding-top: calc(var(--aw-header-h) + var(--aw-shell-gap) + 16px);
   }
-  .aw-main { margin-left: 232px; }
-}
-
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .aw-rail { display: none; }
-  .aw-sider {
-    left: 10px;
-    width: 184px;
-    border-radius: 24px;
+  html:not(.aw-embed-modal) .aw-shell {
+    --aw-shell-inset: calc(var(--aw-shell-gap) + 1px);
+    --aw-nav-width: clamp(238px, 12.5rem, 252px);
+    --aw-nav-space: 68px;
+    --aw-gutter: clamp(18px, 1.55vw, 26px);
+    --aw-actions-bottom: calc(var(--aw-shell-inset) + 12px);
+    padding: var(--aw-shell-inset);
   }
-  .aw-sider-brand { padding: 0 12px; }
-  .aw-main { margin-left: 204px; }
-  .aw-header-inner { padding: 0 18px; }
-  .aw-content { padding: 16px 18px 24px; }
-}
-
-@media (max-width: 1023px) and (min-width: 768px) {
-  .aw-sider { display: none; }
-  .aw-rail {
+  /* Keep LuCI's document scroll and sticky controls. The fixed rim is visual only. */
+  html:not(.aw-embed-modal) .aw-shell::after {
+    content: "";
+    position: fixed;
+    inset: var(--aw-shell-gap);
+    border: 1px solid var(--aw-border);
+    border-radius: 21px;
+    box-shadow: 0 0 0 calc(var(--aw-shell-gap) + 12px) var(--aw-frame, #e4e9f1);
+    z-index: 36;
+    pointer-events: none;
+  }
+  html[data-theme="dark"] .aw-shell { --aw-frame: #101116; }
+  html.aw-sidebar-pinned:not(.aw-embed-modal) .aw-shell { --aw-nav-space: var(--aw-nav-width); }
+  .aw-sider .aw-sider-nav {
+    min-height: 0;
+    padding: 0 10px 10px;
+    gap: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    overflow-x: hidden;
+  }
+  .aw-sider .aw-sider-nav::-webkit-scrollbar { display: none; }
+  .aw-sider .aw-nav-group { flex: none; }
+  .aw-sider .aw-nav-group-label {
     display: flex;
-    left: 10px;
-    top: 10px;
-    bottom: 10px;
+    align-items: center;
+    min-height: 46px;
+    padding: 12px 14px 0;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.5;
   }
-  .aw-rail-btn.aw-tablet-drawer-btn { display: inline-flex; }
-  .aw-main { margin-left: 76px; }
-  .aw-header-inner { padding: 0 16px; gap: 10px; }
-  .aw-content { padding: 16px 16px 24px; }
-  .aw-search-pill { flex: 0 1 210px; min-width: 120px; }
+  .aw-sider .aw-nav-item { min-height: 43px; }
+  html:not(.aw-sidebar-pinned) .aw-sider.is-preview {
+    width: var(--aw-nav-width);
+    box-shadow: var(--aw-shadow-flyout);
+  }
+  html:not(.aw-sidebar-pinned) .aw-sider:not(.is-preview) :is(.aw-brand-copy, .aw-sider-ver, .aw-sider-logout, .aw-nav-text) {
+    display: none;
+  }
+  html:not(.aw-sidebar-pinned) .aw-sider:not(.is-preview) .aw-brand-link { justify-content: center; }
+  html:not(.aw-sidebar-pinned) .aw-sider:not(.is-preview) .aw-nav-group-label {
+    text-indent: -9999px;
+    background: linear-gradient(var(--aw-border), var(--aw-border)) center / 22px 1px no-repeat;
+  }
+  html:not(.aw-sidebar-pinned) .aw-sider:not(.is-preview) .aw-nav-badge {
+    position: absolute;
+    top: -2px;
+    right: -6px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .aw-sider { transition: width .18s var(--ease-emph), box-shadow .16s ease; }
+    .aw-main { transition: margin-left .18s var(--ease-emph); }
+  }
+}
+
+@media (min-width: 768px) and (max-height: 770px) {
+  html:not(.aw-embed-modal) .aw-shell { --aw-gutter: 18px; }
+  .aw-sider .aw-nav-group-label { min-height: 38px; padding-top: 7px; }
+  .aw-sider .aw-nav-item { min-height: 40px; }
+  .aw-sider-foot { padding-block: 5px; }
+}
+@media (min-width: 768px) and (max-width: 1200px) {
+  .aw-header-inner { grid-template-columns: minmax(0, 1fr) 25% auto; gap: 10px; }
+  .aw-crumb-cur { font-size: 1.125rem; }
   .aw-search-pill kbd { display: none; }
 }
+@media (min-width: 768px) and (max-width: 980px) {
+  .aw-header-inner { grid-template-columns: minmax(0, 1fr) 44px auto; }
+  .aw-header-right { gap: 6px; }
+  .aw-search-pill { padding: 0; min-height: 44px; justify-content: center; }
+  .aw-search-placeholder, .aw-theme-seg { display: none; }
+  .aw-theme-mobile-btn { display: inline-flex; min-width: 44px; min-height: 44px; }
+}
 
+/* @style end navigation-breakpoints */
 @media (max-width: 767px) {
   html {
     scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
   }
-  .aw-rail,
+/* @style slot mobile-sidebar */
   .aw-sider { display: none; }
   .aw-main {
     margin-left: 0;
+    /* @style begin mobile-inset */
     padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    /* @style end mobile-inset */
     scroll-padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
   }
   .aw-mobile-trigger {
@@ -5653,8 +6041,17 @@ html[data-darkmode="true"] .oc #tab-header ul.oc-tabmenu li.oc-tab-disabled a,
     min-height: 44px;
   }
   .aw-mobile-tabbar { display: flex; }
-  .aw-header-inner { padding: 0 12px; gap: 8px; }
+  .aw-mobile-tabbar:empty { display: none; }
+  .aw-crumb-module:not(.has-tab),
+  .aw-crumb-module.has-tab > :last-child,
+  .aw-crumb-module.has-tab + span { display: none; }
+  .aw-header-left { min-width: 0; flex: 1 1 auto; }
+  /* @style begin mobile-header */
+  .aw-header-inner { grid-template-columns: minmax(0, 1fr) 44px auto; gap: 6px; }
+  .aw-header-left, .aw-header-right { gap: 4px; }
+  .aw-crumb-cur { font-size: 1.0625rem; }
   .aw-content { padding: 12px 12px 24px; }
+  /* @style end mobile-header */
   .aw-search-pill {
     flex: 0 0 44px;
     width: 44px;
@@ -5665,12 +6062,12 @@ html[data-darkmode="true"] .oc #tab-header ul.oc-tabmenu li.oc-tab-disabled a,
   }
   .aw-search-placeholder,
   .aw-search-pill kbd,
-  .aw-live-pill,
-  .aw-crumb-sec,
-  .aw-crumb-sep { display: none; }
+  .aw-live-pill { display: none; }
   .cbi-value-title { flex: 1 1 100%; padding-top: 0; }
   .cbi-section { padding: var(--aw-panel-pad); border-radius: var(--r-panel); }
-  .f50k-card, .f50v-card, .f50r-card, .f50a-card, .vr-card, .mud-card, .mud-sec { padding: var(--aw-panel-pad) !important; }
+  /* @style begin mobile-cards */
+  .mud-card, .mud-sec { padding: var(--aw-panel-pad) !important; }
+  /* @style end mobile-cards */
   .btn,
   .cbi-button,
   input[type="button"],
@@ -5682,7 +6079,7 @@ html[data-darkmode="true"] .oc #tab-header ul.oc-tabmenu li.oc-tab-disabled a,
   #modal_overlay select {
     min-height: 44px;
   }
-  .f50k-btn, .f50v-btn, .f50r-btn, .f50a-btn, .f50u-btn, .vr-btn,
+/* @style slot mobile-buttons */
   .mud-btn:not(.mud-voice-switch),
   #maincontent .mud-sim-hero > .mud-sim-toggle,
   .aw-hsel-btn,
@@ -5692,6 +6089,7 @@ html[data-darkmode="true"] .oc #tab-header ul.oc-tabmenu li.oc-tab-disabled a,
   #maincontent .mud-sms .mud-sms-sim-btn,
   #maincontent .mud-sms .mud-sms-sim-opt,
   #maincontent .mud-sms .mud-sms-thread-head input,
+/* @style slot mobile-inputs */
   #maincontent .mud-fwd .mud-fwd-field input:not([type="checkbox"]):not([type="radio"]),
   #maincontent .mud-fwd .mud-fwd-field select,
   #maincontent .mud-fwd .fwd-ico-btn,
@@ -5737,11 +6135,13 @@ html[data-darkmode="true"] .oc #tab-header ul.oc-tabmenu li.oc-tab-disabled a,
   #maincontent .mud-fwd .fwd-ico-btn {
     min-width: 44px !important;
   }
+  /* @style begin mobile-switch-hit-area */
   #maincontent .mud-fwd input[type="checkbox"].fwd-switch::before {
     content: "";
     position: absolute;
     inset: -9px -4px;
   }
+  /* @style end mobile-switch-hit-area */
   #maincontent .mud-sms .mud-sms-send-btn {
     width: 34px !important;
     height: 34px !important;
@@ -6114,11 +6514,13 @@ body[data-page="admin-services-tailscale"] #cbi-tailscale > .cbi-section > h3 {
   display: none !important;
 }
 
+/* @style slot leases */
+/* @style slot locks */
+/* @style begin forced-colors */
 /* Windows High Contrast / Forced Colors Accessibility (Codex P1-4 + Apple KB) */
 @media (forced-colors: active) {
   .aw-nav-item,
   .aw-nav-item.is-active,
-  .aw-rail-btn,
   .aw-icon-btn,
   .aw-theme-seg button,
   .aw-mtab,
@@ -6136,7 +6538,6 @@ body[data-page="admin-services-tailscale"] #cbi-tailscale > .cbi-section > h3 {
     forced-color-adjust: auto;
   }
   .aw-nav-item,
-  .aw-rail-btn,
   .aw-icon-btn,
   .aw-mtab,
   .aw-subhub-link,
@@ -6147,7 +6548,6 @@ body[data-page="admin-services-tailscale"] #cbi-tailscale > .cbi-section > h3 {
   .aw-ts-tile,
   .aw-ts-table-box,
   .aw-sider,
-  .aw-rail,
   .aw-mobile-tabbar,
   input,
   select,
@@ -6183,7 +6583,6 @@ body[data-page="admin-services-tailscale"] #cbi-tailscale > .cbi-section > h3 {
   summary:focus-visible,
   .aw-nav-item:focus-visible,
   .aw-nav-item.is-active:focus-visible,
-  .aw-rail-btn:focus-visible,
   .aw-icon-btn:focus-visible,
   .aw-mtab:focus-visible,
   .aw-subhub-link:focus-visible,
@@ -6198,3 +6597,5 @@ body[data-page="admin-services-tailscale"] #cbi-tailscale > .cbi-section > h3 {
     outline-offset: 2px !important;
   }
 }
+/* @style end forced-colors */
+/* @style slot scroll-panes */

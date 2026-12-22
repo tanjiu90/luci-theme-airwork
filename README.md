@@ -2,6 +2,11 @@
 
 [中文](README.md) | [English](README_EN.md)
 
+**当前源码包含通用主题 v2.0.0 和 F50 Pro 主题扩展 v2.2.64。** [查看两种构建方式](docs/profiles.md)。下方在线安装命令仍使用已发布的通用版本。
+
+- **通用 OpenWrt**（含 GL-MT3600BE）在总览点击「热点分享」，有多个热点时先选择要分享的网络。「无线 Wi-Fi」和「接口与设备」会在支持的设备上显示 USB 网卡。
+- **F50 Pro** 在运行看板点击「本机热点」旁的二维码图标。手机竖屏下点击「链路详情」即可查看信号质量、频段和流量。构建产物需按原有模块化扩展流程打包和签名。
+
 **Airwork** 是一款面向现代 **OpenWrt（23.05 / 24.10 / 25.12+ ucode LuCI）** 的 **Surface-First 空气感浅色与深空蓝灰暗夜双模工作台主题**，纯前端与 `.ut` 模板实现（`Architecture: all`），适配 `x86_64`、`ARM64`、`MIPS` 等任意架构路由器，无需修改 OpenWrt 核心系统文件即可热安装与安全回退卸载。
 
 > **为什么可以通用移植到几乎所有现代 OpenWrt？**
@@ -26,8 +31,7 @@
 - **Surface-First 层次与双主题自适应**：默认高亮清晰、对比度符合 WCAG 2.2 AA 的空气感浅色工作台，支持顶栏一键切换 **跟随系统 / 浅色 / 暗夜** 并兼容高对比度无障碍模式（`prefers-contrast: more`、`forced-colors: active`）。
 - **自托管精简中文字体**：内置经过子集化优化的 **Alibaba PuHuiTi 3.0** WOFF2 字体（Regular + SemiBold，总计约 `356 KiB`），离线内网管理同样保持清晰一致的桌面与移动端排版。
 - **三层响应式架构与 `Ctrl+K` 命令面板**：
-  - `≥1536px` 超宽屏提供快捷图标轨 + 文本侧边栏；
-  - `768–1535px` 自动收拢为单侧栏或平板抽屉；
+  - `≥768px` 默认显示图标栏。移入侧栏可预览菜单，点击左下角侧栏图标可固定或收起，浏览器记住选择。展开时底部显示版本号和退出图标。
   - `<768px` 切换为桌面感原生 `<dialog>` 抽屉 + 移动端 5 项自适应底部药丸导航（按路由器实际已安装模块动态分配「总览 / 监控或无线 / 网络 / 代理或服务 / 更多」）；
   - 全局支持 `Ctrl+K` 快捷检索任意页面、子菜单与外观主题切换指令。
 - **中英文双语界面**：模板与导航脚本根据浏览器/LuCI `<html lang>` 自动适配中文（`zh_*`）与英文界面。
@@ -132,13 +136,14 @@ apk del luci-theme-airwork          # 25.12+
 - **本地打包 Release 产物**：
 
 ```sh
-python scripts/build_release.py --tag v1.0.0
+python scripts/build_release.py --profile generic
+python scripts/build_release.py --profile f50pro
 ```
 
 - **本地自动化验证**：
 
 ```sh
-pytest tests/test_airwork_theme.py -v
+python -m pytest tests -v
 ```
 
 ---

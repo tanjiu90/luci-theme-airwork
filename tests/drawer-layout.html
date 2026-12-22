@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Airwork LuCI edit drawer</title>
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-tokens.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/luci-state.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/airwork-components.css">
+<link rel="stylesheet" href="../htdocs/luci-static/airwork/main.css">
+<body class="aw-body modal-overlay-active">
+<div id="modal_overlay">
+  <div class="modal cbi-modal" role="dialog" aria-modal="true">
+    <h4>无线网络</h4>
+    <div class="cbi-map"><section class="cbi-section"></section></div>
+    <div class="button-row">
+      <button class="btn cbi-button">关闭</button>
+      <button class="btn cbi-button cbi-button-positive important">保存</button>
+    </div>
+  </div>
+</div>
+<script>
+const map = document.querySelector('.cbi-map');
+const row = document.querySelector('.button-row');
+const drawer = row.parentElement;
+const fields = map.firstElementChild;
+fields.innerHTML = '<div class="cbi-value"><label class="cbi-value-title">网络名称</label><div class="cbi-value-field"><input type="text" value="Example"></div></div>'.repeat(30);
+function visible(element) {
+  const rect = element.getBoundingClientRect();
+  const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  return rect.bottom <= innerHeight + 1 && rect.top >= 0 && element.contains(target);
+}
+function check() {
+  const y = row.getBoundingClientRect().top;
+  const pinned = () => drawer.scrollTop === 0 && row.getBoundingClientRect().top === y &&
+    Array.from(row.children).every(visible);
+  const max = map.scrollHeight - map.clientHeight;
+  let ok = max > 0;
+  for (const frac of [0, 0.5, 1]) {
+    map.scrollTop = max * frac;
+    ok = pinned() && ok;
+  }
+  ok = ok && visible(fields.lastElementChild.querySelector('input'));
+  // LuCI stacks nested forms as sibling maps before the same action row.
+  const nested = document.createElement('div');
+  nested.className = 'cbi-map';
+  nested.textContent = '网络设置';
+  map.classList.add('hidden');
+  drawer.insertBefore(nested, row);
+  ok = ok && !map.getClientRects().length && visible(nested) && pinned();
+  nested.remove();
+  map.classList.remove('hidden');
+  map.scrollTop = 0;
+  document.documentElement.dataset.result = ok ? 'pass' : 'fail';
+  document.title = (ok ? 'PASS' : 'FAIL') + ' · Airwork LuCI edit drawer';
+}
+window.addEventListener('load', () => document.fonts.ready.then(check));
+window.addEventListener('resize', check);
+</script>
+</body>
+</html>
