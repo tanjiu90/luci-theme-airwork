@@ -1,8 +1,9 @@
 """Exercise the assembled F50 menu without a LuCI server or a modem."""
 from pathlib import Path
+import re
 import subprocess
 
-from profiles.f50pro import menu
+from profiles.f50pro import menu, styles
 
 
 def check_menu(test):
@@ -203,3 +204,15 @@ win.innerWidth = 1024;
 click({target});
 assert.equal(list.scrollTop, 45);
 """)
+
+
+def test_mobile_sms_bubbles_do_not_shrink_below_content_height():
+    root = Path(__file__).resolve().parents[1]
+    css = styles.render("main.css", (root / "htdocs/luci-static/airwork/main.css").read_text(encoding="utf-8"))
+    rules = re.findall(r"\.mud-sms\s+\.mud-bub:has\(\.mud-del\)\s*\{([^}]*)\}", css)
+    assert rules, "expected mobile .mud-bub:has(.mud-del) touch-target rule in assembled F50 main.css"
+    for body in rules:
+        if "min-height" in body:
+            assert re.search(r"\bflex-shrink\s*:\s*0\b", body), (
+                "definite min-height on .mud-bub inside flex-column .mud-msgs requires flex-shrink: 0"
+            )
