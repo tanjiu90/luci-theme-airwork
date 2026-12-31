@@ -164,7 +164,7 @@
     align-items: center;
   }
   #maincontent .mud-dev-switch::before { content: ""; position: absolute; inset: -10px 0; }
-  .mud-sms .mud-bub:has(.mud-del) { padding-right: 48px; min-height: 48px; }
+  .mud-sms .mud-bub:has(.mud-del) { flex-shrink: 0; padding-right: 48px; min-height: 48px; }
   .mud-sms .mud-bub .mud-del { width: 44px; height: 44px; }
 
   /* The scroll panes can shrink, but the address and composer must fit. */
